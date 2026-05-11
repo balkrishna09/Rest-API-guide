@@ -1,0 +1,2769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The REST API Diner — A Beginner's Guide, Served Fresh</title>
+<meta name="description" content="Learn REST APIs from scratch with a restaurant-themed interactive guide. Perfect for beginners and shareable with friends.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAF4EA;
+    --bg-cream: #F4EBDB;
+    --bg-soft: #EFE3CC;
+    --ink: #1F1A14;
+    --ink-soft: #4A3F30;
+    --ink-muted: #7A6E5A;
+    --paper: #FFFCF6;
+    --tomato: #C8412A;
+    --tomato-dark: #9E2E1B;
+    --mustard: #E0A82E;
+    --mustard-dark: #B7841E;
+    --forest: #3B6B47;
+    --forest-soft: #C8DDC9;
+    --slate: #34597B;
+    --slate-soft: #C9D7E4;
+    --rose: #E8907A;
+    --border: #E0D2B8;
+    --border-strong: #C2AC85;
+    --shadow-sm: 0 2px 0 var(--border-strong);
+    --shadow-md: 0 4px 0 var(--border-strong);
+    --shadow-lg: 0 6px 0 var(--ink);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse 800px 400px at 10% 5%, rgba(224, 168, 46, 0.08), transparent),
+      radial-gradient(ellipse 600px 500px at 95% 30%, rgba(200, 65, 42, 0.06), transparent);
+  }
+
+  /* Typography */
+  h1, h2, h3, h4 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    font-variation-settings: "SOFT" 50, "WONK" 1;
+  }
+
+  h2 { font-size: clamp(2rem, 5vw, 3.5rem); margin-bottom: 1rem; }
+  h3 { font-size: clamp(1.4rem, 3vw, 2rem); margin-bottom: 0.75rem; }
+  h4 { font-size: 1.2rem; margin-bottom: 0.5rem; font-weight: 600; }
+
+  p { margin-bottom: 1rem; }
+
+  code, pre {
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 0.92em;
+  }
+
+  /* Top progress bar */
+  .progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 4px;
+    background: var(--tomato);
+    z-index: 1000;
+    width: 0%;
+    transition: width 0.1s;
+  }
+
+  /* Decorative grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Nav */
+  nav.topnav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(250, 244, 234, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 2px solid var(--border);
+    padding: 0.75rem 1.5rem;
+  }
+  .nav-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .nav-brand {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--tomato);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-variation-settings: "WONK" 1;
+  }
+  .nav-brand-icon {
+    width: 32px;
+    height: 32px;
+    background: var(--tomato);
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    position: relative;
+    flex-shrink: 0;
+  }
+  .nav-brand-icon::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    background: var(--mustard);
+  }
+  .nav-links {
+    display: flex;
+    gap: 1.25rem;
+    list-style: none;
+    font-size: 0.9rem;
+  }
+  .nav-links a {
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--tomato); }
+  @media (max-width: 800px) {
+    .nav-links { display: none; }
+  }
+
+  /* Hero */
+  .hero {
+    padding: 5rem 1.5rem 4rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-eyebrow {
+    display: inline-block;
+    padding: 0.4rem 1rem;
+    background: var(--mustard);
+    color: var(--ink);
+    border-radius: 100px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border: 2px solid var(--ink);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 2rem;
+    animation: bob 3s ease-in-out infinite;
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+  .hero h1 {
+    font-size: clamp(3rem, 9vw, 6.5rem);
+    line-height: 0.95;
+    margin: 0 auto 1.5rem;
+    max-width: 900px;
+    font-variation-settings: "SOFT" 30, "WONK" 1, "opsz" 144;
+  }
+  .hero h1 .accent {
+    color: var(--tomato);
+    font-style: italic;
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+  }
+  .hero h1 .underline {
+    position: relative;
+    display: inline-block;
+  }
+  .hero h1 .underline::after {
+    content: '';
+    position: absolute;
+    bottom: 0.05em;
+    left: -0.05em;
+    right: -0.05em;
+    height: 0.25em;
+    background: var(--mustard);
+    z-index: -1;
+    transform: skew(-3deg);
+  }
+  .hero-sub {
+    font-size: clamp(1.1rem, 2vw, 1.3rem);
+    max-width: 640px;
+    margin: 0 auto 2.5rem;
+    color: var(--ink-soft);
+  }
+  .hero-meta {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 3rem;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+  .hero-meta span {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .hero-meta span::before {
+    content: '●';
+    color: var(--tomato);
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 0.9rem 2rem;
+    background: var(--ink);
+    color: var(--paper);
+    text-decoration: none;
+    font-weight: 600;
+    border-radius: 100px;
+    border: 2px solid var(--ink);
+    box-shadow: var(--shadow-md);
+    transition: all 0.15s;
+    font-family: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  .btn:hover {
+    transform: translate(0, -2px);
+    box-shadow: 0 6px 0 var(--border-strong);
+  }
+  .btn:active {
+    transform: translate(0, 2px);
+    box-shadow: 0 0 0 var(--border-strong);
+  }
+  .btn-tomato { background: var(--tomato); border-color: var(--ink); }
+  .btn-mustard { background: var(--mustard); color: var(--ink); border-color: var(--ink); }
+  .btn-secondary { background: var(--paper); color: var(--ink); }
+
+  /* Floating doodles in hero */
+  .hero-doodle {
+    position: absolute;
+    pointer-events: none;
+    opacity: 0.85;
+  }
+  .doodle-fork { top: 15%; left: 8%; animation: floaty 6s ease-in-out infinite; }
+  .doodle-cup { top: 25%; right: 10%; animation: floaty 7s ease-in-out infinite 1s; }
+  .doodle-plate { bottom: 15%; left: 12%; animation: floaty 8s ease-in-out infinite 0.5s; }
+  .doodle-burger { bottom: 20%; right: 8%; animation: floaty 6.5s ease-in-out infinite 1.5s; }
+  @keyframes floaty {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    50% { transform: translate(5px, -10px) rotate(5deg); }
+  }
+  @media (max-width: 700px) {
+    .hero-doodle { display: none; }
+  }
+
+  /* Sections */
+  section.content {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 4rem 1.5rem;
+  }
+  .section-tag {
+    display: inline-block;
+    padding: 0.3rem 0.8rem;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 100px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink);
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .section-tag.tomato { background: var(--tomato); color: var(--paper); border-color: var(--ink); }
+  .section-tag.mustard { background: var(--mustard); color: var(--ink); border-color: var(--ink); }
+  .section-tag.forest { background: var(--forest); color: var(--paper); border-color: var(--ink); }
+  .section-tag.slate { background: var(--slate); color: var(--paper); border-color: var(--ink); }
+
+  .lead {
+    font-size: 1.25rem;
+    color: var(--ink-soft);
+    max-width: 720px;
+    margin-bottom: 2.5rem;
+  }
+
+  /* Restaurant analogy */
+  .analogy-stage {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 20px;
+    padding: 3rem 1.5rem;
+    box-shadow: var(--shadow-lg);
+    margin: 2rem 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .analogy-stage::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--bg-soft) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bg-soft) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  .scene {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1rem;
+    align-items: center;
+    text-align: center;
+    z-index: 1;
+  }
+  @media (max-width: 700px) {
+    .scene { grid-template-columns: 1fr; gap: 2rem; }
+  }
+  .scene-actor {
+    background: var(--bg-cream);
+    border: 2px solid var(--ink);
+    border-radius: 16px;
+    padding: 1.5rem 1rem;
+    box-shadow: var(--shadow-md);
+  }
+  .scene-actor h4 { margin-bottom: 0.5rem; }
+  .scene-actor p { font-size: 0.85rem; color: var(--ink-soft); margin: 0; }
+  .actor-emoji {
+    font-size: 3.5rem;
+    line-height: 1;
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+  .arrow-flow {
+    position: relative;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  @media (max-width: 700px) {
+    .arrow-flow { transform: rotate(90deg); }
+  }
+  .arrow-label {
+    position: absolute;
+    top: -8px;
+    background: var(--mustard);
+    border: 2px solid var(--ink);
+    border-radius: 100px;
+    padding: 0.2rem 0.7rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    box-shadow: var(--shadow-sm);
+  }
+  .arrow-label.return {
+    background: var(--forest-soft);
+    bottom: -8px;
+    top: auto;
+  }
+
+  /* REST acronym */
+  .acronym-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin: 2rem 0;
+  }
+  .acronym-card {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-md);
+    transition: transform 0.2s;
+  }
+  .acronym-card:hover {
+    transform: translateY(-4px);
+  }
+  .acronym-letter {
+    font-family: 'Fraunces', serif;
+    font-size: 4rem;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--tomato);
+    font-variation-settings: "WONK" 1, "SOFT" 100;
+    font-style: italic;
+  }
+  .acronym-card h4 { margin: 0.5rem 0; }
+  .acronym-card p { font-size: 0.9rem; color: var(--ink-soft); margin: 0; }
+
+  /* Anatomy of a request */
+  .anatomy-box {
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 16px;
+    padding: 1.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    box-shadow: var(--shadow-lg);
+    margin: 2rem 0;
+    overflow-x: auto;
+    border: 2px solid var(--ink);
+  }
+  .anatomy-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    flex-wrap: wrap;
+  }
+  .anatomy-label {
+    flex-shrink: 0;
+    background: var(--mustard);
+    color: var(--ink);
+    padding: 0.15rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    min-width: 80px;
+    text-align: center;
+  }
+  .anatomy-label.method { background: var(--forest); color: var(--paper); }
+  .anatomy-label.url { background: var(--slate); color: var(--paper); }
+  .anatomy-label.headers { background: var(--rose); color: var(--ink); }
+  .anatomy-label.body { background: var(--mustard); color: var(--ink); }
+  .anatomy-code {
+    flex: 1;
+    min-width: 200px;
+    font-size: 0.85rem;
+    line-height: 1.7;
+  }
+  .anatomy-code .key { color: var(--mustard); }
+  .anatomy-code .string { color: var(--rose); }
+  .anatomy-code .number { color: var(--forest-soft); }
+
+  /* HTTP methods */
+  .method-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+    margin: 2rem 0;
+  }
+  .method-card {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-md);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s;
+  }
+  .method-card:hover { transform: translateY(-3px); }
+  .method-card .method-tag {
+    display: inline-block;
+    padding: 0.3rem 0.9rem;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--paper);
+    margin-bottom: 1rem;
+    letter-spacing: 0.05em;
+  }
+  .method-card.get .method-tag { background: var(--slate); }
+  .method-card.post .method-tag { background: var(--forest); }
+  .method-card.put .method-tag { background: var(--mustard-dark); }
+  .method-card.patch .method-tag { background: var(--rose); color: var(--ink); }
+  .method-card.delete .method-tag { background: var(--tomato); }
+  .method-card h4 { font-family: 'Fraunces', serif; font-size: 1.3rem; }
+  .method-card .real-world {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 2px dashed var(--border);
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+  .method-card .real-world strong { font-style: normal; color: var(--ink); }
+
+  /* Status codes */
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    margin: 2rem 0;
+  }
+  .status-family {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 16px;
+    padding: 1.25rem;
+    box-shadow: var(--shadow-md);
+  }
+  .status-family.s2xx { background: var(--forest-soft); }
+  .status-family.s3xx { background: var(--slate-soft); }
+  .status-family.s4xx { background: #F8D9A8; }
+  .status-family.s5xx { background: #F4C0B5; }
+  .status-num {
+    font-family: 'Fraunces', serif;
+    font-size: 3rem;
+    font-weight: 900;
+    line-height: 1;
+    font-variation-settings: "WONK" 1;
+  }
+  .status-family h4 { margin-top: 0.5rem; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .status-family ul { list-style: none; margin-top: 0.75rem; }
+  .status-family li {
+    padding: 0.4rem 0;
+    font-size: 0.85rem;
+    border-top: 1px dashed rgba(0,0,0,0.15);
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .status-family li:first-child { border-top: 0; }
+  .status-family li code {
+    background: rgba(0,0,0,0.08);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+  }
+
+  /* JSON section */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin: 2rem 0;
+  }
+  @media (max-width: 700px) {
+    .compare-grid { grid-template-columns: 1fr; }
+  }
+  .compare-card {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-md);
+  }
+  .compare-card.english { background: var(--bg-cream); }
+  .compare-card h4 {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+    margin-bottom: 1rem;
+  }
+  .compare-card pre {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 1rem;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 0.85rem;
+    line-height: 1.7;
+  }
+  .compare-card pre .key { color: var(--mustard); }
+  .compare-card pre .string { color: var(--rose); }
+  .compare-card pre .number { color: var(--forest-soft); }
+  .compare-card pre .bool { color: var(--slate-soft); }
+
+  /* Interactive playground */
+  .playground {
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 20px;
+    padding: 2rem;
+    margin: 2rem 0;
+    box-shadow: var(--shadow-lg);
+    border: 2px solid var(--ink);
+  }
+  .playground-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(255,252,246,0.15);
+  }
+  .playground-dots {
+    display: flex;
+    gap: 0.4rem;
+  }
+  .playground-dots span {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--ink-soft);
+  }
+  .playground-dots span:nth-child(1) { background: #FF5F57; }
+  .playground-dots span:nth-child(2) { background: #FEBC2E; }
+  .playground-dots span:nth-child(3) { background: #28C840; }
+  .playground-title {
+    color: var(--paper);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    margin-left: 0.5rem;
+    opacity: 0.7;
+  }
+  .method-pills {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+  .method-pill {
+    padding: 0.4rem 0.9rem;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 0.8rem;
+    cursor: pointer;
+    border: 2px solid transparent;
+    color: var(--paper);
+    transition: all 0.15s;
+  }
+  .method-pill.get { background: var(--slate); }
+  .method-pill.post { background: var(--forest); }
+  .method-pill.put { background: var(--mustard-dark); }
+  .method-pill.delete { background: var(--tomato); }
+  .method-pill:hover { transform: translateY(-2px); }
+  .method-pill.active { border-color: var(--paper); transform: translateY(-2px); }
+
+  .url-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .url-display {
+    flex: 1;
+    background: rgba(255,252,246,0.08);
+    padding: 0.7rem 1rem;
+    border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--mustard);
+    min-width: 200px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .send-btn {
+    background: var(--tomato);
+    color: var(--paper);
+    border: 0;
+    padding: 0.7rem 1.5rem;
+    border-radius: 8px;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.15s;
+  }
+  .send-btn:hover { background: var(--tomato-dark); }
+  .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .response-area {
+    background: rgba(255,252,246,0.04);
+    border-radius: 8px;
+    padding: 1rem;
+    min-height: 120px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    overflow-x: auto;
+    max-height: 400px;
+    overflow-y: auto;
+  }
+  .response-area pre { white-space: pre-wrap; word-break: break-word; }
+  .response-area .key { color: var(--mustard); }
+  .response-area .string { color: var(--rose); }
+  .response-area .number { color: var(--forest-soft); }
+  .response-area .bool { color: var(--slate-soft); }
+  .response-area .null { color: var(--ink-muted); font-style: italic; }
+  .response-meta {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.75rem;
+    margin-bottom: 0.75rem;
+    color: var(--ink-muted);
+    flex-wrap: wrap;
+  }
+  .status-badge {
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+  .status-badge.success { background: var(--forest); color: var(--paper); }
+  .status-badge.error { background: var(--tomato); color: var(--paper); }
+  .playground-hint {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    margin-top: 0.5rem;
+    font-style: italic;
+  }
+  .loading-dots span {
+    display: inline-block;
+    animation: bounce 1.4s infinite ease-in-out both;
+  }
+  .loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+  .loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+  @keyframes bounce {
+    0%, 80%, 100% { transform: scale(0); }
+    40% { transform: scale(1); }
+  }
+
+  /* Flow example */
+  .flow-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 2rem 0;
+  }
+  .flow-step {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 1rem;
+    align-items: start;
+  }
+  .flow-num {
+    width: 48px;
+    height: 48px;
+    background: var(--mustard);
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: 1.3rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .flow-content {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .flow-content h5 { font-family: 'Fraunces', serif; font-size: 1.1rem; margin-bottom: 0.3rem; }
+  .flow-content p { font-size: 0.9rem; margin: 0; color: var(--ink-soft); }
+  .flow-content .req {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0.4rem 0.7rem;
+    border-radius: 6px;
+    margin-top: 0.5rem;
+    display: inline-block;
+  }
+  .flow-content .req .m-get { color: var(--slate-soft); }
+  .flow-content .req .m-post { color: var(--forest-soft); }
+  .flow-content .req .m-delete { color: var(--rose); }
+  .flow-content .req .m-put { color: var(--mustard); }
+
+  /* Tips/callouts */
+  .callout {
+    background: var(--bg-cream);
+    border-left: 4px solid var(--tomato);
+    border-radius: 0 12px 12px 0;
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+  }
+  .callout strong { color: var(--tomato); }
+
+  .tip-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+    margin: 2rem 0;
+  }
+  .tip-card {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    padding: 1.25rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .tip-card .tip-icon {
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+  }
+  .tip-card h5 { font-family: 'Fraunces', serif; font-size: 1.1rem; margin-bottom: 0.5rem; }
+  .tip-card p { font-size: 0.9rem; color: var(--ink-soft); margin: 0; }
+
+  /* Quiz */
+  .quiz {
+    background: var(--mustard);
+    border: 2px solid var(--ink);
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: var(--shadow-lg);
+    margin: 2rem 0;
+  }
+  .quiz h3 { font-family: 'Fraunces', serif; margin-bottom: 0.5rem; }
+  .quiz-question {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin: 1rem 0;
+    box-shadow: var(--shadow-sm);
+  }
+  .quiz-question p { font-weight: 600; margin-bottom: 0.75rem; }
+  .quiz-options {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .quiz-option {
+    background: var(--bg-cream);
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    padding: 0.7rem 1rem;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    font-size: 0.95rem;
+    transition: all 0.15s;
+  }
+  .quiz-option:hover { background: var(--bg-soft); transform: translateX(4px); }
+  .quiz-option.correct {
+    background: var(--forest-soft);
+    border-color: var(--forest);
+  }
+  .quiz-option.wrong {
+    background: #F4C0B5;
+    border-color: var(--tomato);
+  }
+  .quiz-feedback {
+    font-size: 0.9rem;
+    margin-top: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct { background: var(--forest-soft); color: var(--forest); }
+  .quiz-feedback.wrong { background: #F4C0B5; color: var(--tomato-dark); }
+
+  /* Resources */
+  .resources-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+    margin: 2rem 0;
+  }
+  .resource-link {
+    display: block;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    padding: 1.25rem;
+    text-decoration: none;
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+    transition: all 0.2s;
+  }
+  .resource-link:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+    background: var(--mustard);
+  }
+  .resource-link h5 { font-family: 'Fraunces', serif; font-size: 1.1rem; }
+  .resource-link p { font-size: 0.85rem; color: var(--ink-soft); margin: 0.3rem 0 0; }
+
+  /* Footer */
+  footer {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 3rem 1.5rem;
+    text-align: center;
+    margin-top: 4rem;
+  }
+  footer h3 { font-family: 'Fraunces', serif; margin-bottom: 1rem; }
+  footer p { color: rgba(255,252,246,0.7); max-width: 540px; margin: 0 auto 1.5rem; }
+  .footer-share {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+  }
+  .footer-mini {
+    margin-top: 2rem;
+    font-size: 0.85rem;
+    color: rgba(255,252,246,0.4);
+  }
+
+  /* Divider */
+  .scribble-divider {
+    text-align: center;
+    margin: 2rem 0;
+    color: var(--border-strong);
+    font-size: 1.5rem;
+    letter-spacing: 0.5rem;
+  }
+
+  /* Highlight inline */
+  .hl {
+    background: linear-gradient(transparent 55%, var(--mustard) 55%);
+    padding: 0 2px;
+    font-weight: 500;
+  }
+  .hl-tomato {
+    background: linear-gradient(transparent 55%, #F4C0B5 55%);
+    padding: 0 2px;
+  }
+
+  /* Glossary */
+  .glossary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.75rem;
+    margin: 2rem 0;
+  }
+  .glossary-item {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .glossary-item dt {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    color: var(--tomato);
+    font-size: 0.85rem;
+    margin-bottom: 0.25rem;
+  }
+  .glossary-item dd {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+
+  /* === Build Your Own Challenge === */
+  .build-card {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    overflow: hidden;
+  }
+  .build-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 8px;
+    background: linear-gradient(90deg,
+      var(--tomato) 0% 20%,
+      var(--mustard) 20% 40%,
+      var(--forest) 40% 60%,
+      var(--slate) 60% 80%,
+      var(--rose) 80% 100%);
+  }
+
+  .build-scoreboard {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .score-pills {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .score-pill {
+    background: var(--bg-cream);
+    border: 2px solid var(--ink);
+    border-radius: 100px;
+    padding: 0.3rem 0.85rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .score-pill .score-num {
+    font-family: 'Fraunces', serif;
+    font-weight: 800;
+    color: var(--tomato);
+    font-size: 1rem;
+  }
+  .score-pill.streak.fire .score-num { color: var(--tomato); }
+  .score-pill.streak.fire {
+    background: linear-gradient(135deg, #FFE4D6, #FFD4B8);
+    animation: shake 0.5s ease-in-out;
+  }
+  @keyframes shake {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-2deg); }
+    75% { transform: rotate(2deg); }
+  }
+  .build-controls {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .icon-btn {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 100px;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--ink);
+    transition: all 0.15s;
+    box-shadow: var(--shadow-sm);
+  }
+  .icon-btn:hover {
+    background: var(--bg-cream);
+    transform: translateY(-1px);
+  }
+
+  .scenario-box {
+    background: var(--bg-cream);
+    border: 2px dashed var(--border-strong);
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+  }
+  .scenario-tag {
+    position: absolute;
+    top: -10px;
+    left: 16px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 0.2rem 0.6rem;
+    border-radius: 100px;
+  }
+  .scenario-text {
+    font-family: 'Fraunces', serif;
+    font-size: 1.15rem;
+    line-height: 1.5;
+    color: var(--ink);
+    margin: 0;
+  }
+  .scenario-tag.task { background: var(--slate); }
+  .scenario-tag.ui { background: var(--tomato); }
+
+  .build-step {
+    margin-bottom: 1.5rem;
+  }
+  .build-step.disabled {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  .build-step-label {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+  }
+  .step-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--mustard);
+    border: 2px solid var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fraunces', serif;
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .build-step.done .step-num { background: var(--forest-soft); }
+  .build-step.done .step-num::after { content: '✓'; }
+  .build-step.done .step-num-text { display: none; }
+
+  .method-choices {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .method-choice {
+    padding: 0.6rem 1.1rem;
+    border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    border: 2px solid var(--ink);
+    color: var(--paper);
+    transition: all 0.15s;
+    box-shadow: var(--shadow-sm);
+  }
+  .method-choice[data-method="GET"] { background: var(--slate); }
+  .method-choice[data-method="POST"] { background: var(--forest); }
+  .method-choice[data-method="PUT"] { background: var(--mustard-dark); }
+  .method-choice[data-method="PATCH"] { background: var(--rose); color: var(--ink); }
+  .method-choice[data-method="DELETE"] { background: var(--tomato); }
+  .method-choice:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+  .method-choice:disabled { cursor: default; }
+  .method-choice.correct {
+    outline: 4px solid var(--forest);
+    outline-offset: 2px;
+  }
+  .method-choice.wrong {
+    outline: 4px solid var(--tomato);
+    outline-offset: 2px;
+    opacity: 0.6;
+  }
+
+  .url-choices {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .url-choice {
+    background: var(--bg-cream);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    padding: 0.85rem 1.1rem;
+    cursor: pointer;
+    text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9rem;
+    color: var(--ink);
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .url-choice .choice-dot {
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .url-choice:hover:not(:disabled) {
+    background: var(--paper);
+    transform: translateX(4px);
+  }
+  .url-choice:disabled { cursor: default; }
+  .url-choice.correct {
+    background: var(--forest-soft);
+    border-color: var(--forest);
+  }
+  .url-choice.correct .choice-dot {
+    background: var(--forest);
+    border-color: var(--forest);
+  }
+  .url-choice.wrong {
+    background: #F4C0B5;
+    border-color: var(--tomato);
+  }
+  .url-choice.wrong .choice-dot {
+    background: var(--tomato);
+    border-color: var(--tomato);
+  }
+
+  .build-feedback {
+    background: var(--bg-cream);
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+    display: none;
+  }
+  .build-feedback.show { display: block; }
+  .build-feedback.success { background: var(--forest-soft); border-color: var(--forest); }
+  .build-feedback.fail { background: #FFE2D9; border-color: var(--tomato); }
+  .build-feedback.reveal { background: #FFF4D6; border-color: var(--mustard-dark); }
+  .feedback-headline {
+    font-family: 'Fraunces', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .feedback-text {
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+  .feedback-correct-answer {
+    margin-top: 0.6rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0.5rem 0.8rem;
+    border-radius: 6px;
+    display: inline-block;
+  }
+  .feedback-correct-answer .m {
+    padding: 0.1rem 0.4rem;
+    border-radius: 3px;
+    font-weight: 700;
+    margin-right: 0.4rem;
+  }
+  .feedback-correct-answer .m.GET { background: var(--slate); color: var(--paper); }
+  .feedback-correct-answer .m.POST { background: var(--forest); color: var(--paper); }
+  .feedback-correct-answer .m.PUT { background: var(--mustard-dark); color: var(--paper); }
+  .feedback-correct-answer .m.PATCH { background: var(--rose); color: var(--ink); }
+  .feedback-correct-answer .m.DELETE { background: var(--tomato); color: var(--paper); }
+  .feedback-correct-answer .u {
+    color: var(--mustard);
+  }
+
+  .feedback-block {
+    margin-top: 0.9rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid rgba(0,0,0,0.08);
+  }
+  .feedback-block-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .feedback-block-label::before {
+    content: '';
+    width: 16px;
+    height: 2px;
+    background: var(--ink-soft);
+    border-radius: 1px;
+  }
+  .feedback-block p {
+    font-size: 0.92rem;
+    color: var(--ink);
+    margin: 0;
+    line-height: 1.6;
+  }
+  .feedback-wrongs-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.65rem;
+  }
+  .feedback-wrongs-list li {
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    padding: 0.6rem 0.75rem;
+    background: rgba(0,0,0,0.04);
+    border-radius: 6px;
+    border-left: 3px solid var(--tomato);
+  }
+  .feedback-wrongs-list li code.wrong-url {
+    background: var(--ink);
+    color: var(--rose);
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.82em;
+    font-family: 'JetBrains Mono', monospace;
+    margin-right: 0.3rem;
+    display: inline-block;
+    margin-bottom: 0.2rem;
+  }
+
+  .build-next {
+    background: var(--tomato);
+    color: var(--paper);
+    border: 2px solid var(--ink);
+    padding: 0.85rem 1.75rem;
+    border-radius: 100px;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 1rem;
+    box-shadow: var(--shadow-md);
+    transition: all 0.15s;
+  }
+  .build-next:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 var(--ink);
+  }
+
+  .build-tip {
+    margin-top: 1rem;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    font-style: italic;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+
+<nav class="topnav">
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <span class="nav-brand-icon"></span>
+      The REST API Diner
+    </div>
+    <ul class="nav-links">
+      <li><a href="#what">What's an API?</a></li>
+      <li><a href="#rest">REST</a></li>
+      <li><a href="#methods">Methods</a></li>
+      <li><a href="#codes">Status Codes</a></li>
+      <li><a href="#try">Try it!</a></li>
+      <li><a href="#build">Build</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero">
+  <svg class="hero-doodle doodle-fork" width="50" height="50" viewBox="0 0 50 50" fill="none">
+    <path d="M15 5 V20 M25 5 V20 M35 5 V20 M20 20 H30 V45 H20 Z" stroke="#1F1A14" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+  <svg class="hero-doodle doodle-cup" width="55" height="55" viewBox="0 0 55 55" fill="none">
+    <path d="M10 15 H40 V35 Q40 45 25 45 Q10 45 10 35 Z M40 20 Q50 20 50 28 Q50 36 40 36" stroke="#1F1A14" stroke-width="2" fill="#E0A82E"/>
+    <path d="M18 5 Q15 10 18 15 M28 5 Q25 10 28 15" stroke="#1F1A14" stroke-width="2" stroke-linecap="round" fill="none"/>
+  </svg>
+  <svg class="hero-doodle doodle-plate" width="60" height="60" viewBox="0 0 60 60" fill="none">
+    <ellipse cx="30" cy="30" rx="25" ry="8" fill="#FFFCF6" stroke="#1F1A14" stroke-width="2"/>
+    <ellipse cx="30" cy="28" rx="18" ry="5" fill="#C8412A" stroke="#1F1A14" stroke-width="1.5"/>
+  </svg>
+  <svg class="hero-doodle doodle-burger" width="55" height="55" viewBox="0 0 55 55" fill="none">
+    <path d="M5 20 Q5 5 27 5 Q50 5 50 20 Z" fill="#E0A82E" stroke="#1F1A14" stroke-width="2"/>
+    <rect x="5" y="20" width="45" height="6" fill="#3B6B47" stroke="#1F1A14" stroke-width="2"/>
+    <rect x="5" y="26" width="45" height="6" fill="#C8412A" stroke="#1F1A14" stroke-width="2"/>
+    <path d="M5 32 H50 Q50 45 27 45 Q5 45 5 32 Z" fill="#B7841E" stroke="#1F1A14" stroke-width="2"/>
+  </svg>
+
+  <span class="hero-eyebrow">★ A beginner's guide ★</span>
+  <h1>
+    REST APIs,<br>
+    served <span class="accent underline">fresh</span>.
+  </h1>
+  <p class="hero-sub">
+    Imagine APIs as waiters in a restaurant. You don't go to the kitchen — you ask politely, and food shows up at your table. That's it. That's the whole vibe. Now let's unpack <em>everything</em> else.
+  </p>
+  <div class="hero-meta">
+    <span>10-minute read</span>
+    <span>Zero prior knowledge needed</span>
+    <span>Real interactive demo inside</span>
+  </div>
+  <a href="#what" class="btn btn-tomato">Take a seat, let's begin →</a>
+</header>
+
+<!-- SECTION 1: What is an API? -->
+<section class="content" id="what">
+  <span class="section-tag tomato">Chapter 1 · The Basics</span>
+  <h2>So… what exactly is an API?</h2>
+  <p class="lead">
+    API stands for <strong>Application Programming Interface</strong>. Scary words for a simple idea: it's a way for two pieces of software to talk to each other. The restaurant analogy isn't a cheesy gimmick — it's genuinely the clearest way to understand it.
+  </p>
+
+  <div class="analogy-stage">
+    <div class="scene">
+      <div class="scene-actor">
+        <span class="actor-emoji">🧑</span>
+        <h4>You (the Client)</h4>
+        <p>Your phone, your browser, your app. The one who wants something.</p>
+      </div>
+      <div class="arrow-flow">
+        <span class="arrow-label">Request</span>
+        <svg width="100%" height="40" viewBox="0 0 120 40" preserveAspectRatio="none">
+          <path d="M5 20 L110 20 M100 12 L110 20 L100 28" stroke="#1F1A14" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="arrow-label return">Response</span>
+      </div>
+      <div class="scene-actor">
+        <span class="actor-emoji">🧑‍💼</span>
+        <h4>The API (the Waiter)</h4>
+        <p>Carries your order to the kitchen and brings the food back. Never lets you in the kitchen.</p>
+      </div>
+      <div class="arrow-flow">
+        <span class="arrow-label">Query</span>
+        <svg width="100%" height="40" viewBox="0 0 120 40" preserveAspectRatio="none">
+          <path d="M5 20 L110 20 M100 12 L110 20 L100 28" stroke="#1F1A14" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="arrow-label return">Data</span>
+      </div>
+      <div class="scene-actor">
+        <span class="actor-emoji">👨‍🍳</span>
+        <h4>The Server (the Kitchen)</h4>
+        <p>Where the real work happens. Databases, logic, secret recipes. You never see it.</p>
+      </div>
+    </div>
+  </div>
+
+  <p>
+    When you open Instagram and scroll through photos, your phone (the client) <span class="hl">asks</span> Instagram's server (the kitchen) for new posts via an API (the waiter). You never directly poke around Instagram's database. The API is the middleman that keeps things safe, organized, and consistent.
+  </p>
+
+  <div class="callout">
+    <strong>The key insight:</strong> APIs aren't just "for developers" — every app, website, and smart device on Earth uses them. When you check the weather, log in with Google, or order an Uber, dozens of APIs are firing off behind the scenes.
+  </div>
+</section>
+
+<!-- SECTION 2: What is REST? -->
+<section class="content" id="rest">
+  <span class="section-tag mustard">Chapter 2 · The Style</span>
+  <h2>Okay, but what makes it a "REST" API?</h2>
+  <p class="lead">
+    There are many ways to design how computers talk to each other (REST, GraphQL, SOAP, gRPC… the list goes on). REST is just the most popular one. Think of it as a <em>style</em> — like how every Italian restaurant follows certain conventions: appetizer, main, dessert, espresso.
+  </p>
+
+  <p>The letters stand for <strong>Re</strong>presentational <strong>S</strong>tate <strong>T</strong>ransfer, which sounds intimidating. Ignore the name. Here's the spirit of REST:</p>
+
+  <div class="acronym-grid">
+    <div class="acronym-card">
+      <span class="acronym-letter">R</span>
+      <h4>Resources first</h4>
+      <p>Everything is a "thing" — a user, a post, a pizza. You ask the server about <em>things</em>, not actions.</p>
+    </div>
+    <div class="acronym-card">
+      <span class="acronym-letter">E</span>
+      <h4>Easy URLs</h4>
+      <p>Every thing has a clean web address. <code>/users/42</code> means "the user with ID 42." Readable like a sentence.</p>
+    </div>
+    <div class="acronym-card">
+      <span class="acronym-letter">S</span>
+      <h4>Stateless chats</h4>
+      <p>Each request stands alone. The server doesn't remember what you asked 5 minutes ago — you tell it everything it needs.</p>
+    </div>
+    <div class="acronym-card">
+      <span class="acronym-letter">T</span>
+      <h4>Standard verbs</h4>
+      <p>Just 5 main "actions" you can do (GET, POST, PUT, PATCH, DELETE). Same everywhere on the web.</p>
+    </div>
+  </div>
+
+  <p>
+    Why does this matter? Because if every API on the internet follows the same playbook, you only have to learn it <em>once</em>. Twitter's API, Spotify's API, GitHub's API — they all feel familiar after the first one. Like learning to read a menu in any language: same structure, different words.
+  </p>
+</section>
+
+<!-- SECTION 3: Anatomy of a request -->
+<section class="content" id="anatomy">
+  <span class="section-tag slate">Chapter 3 · The Order Slip</span>
+  <h2>What does a "request" actually look like?</h2>
+  <p class="lead">
+    When your app asks an API for something, it sends a little package of information. Imagine the waiter writing on a notepad — they need to know <em>what</em> you want, <em>where</em> to send it, and <em>any special instructions</em>. Here's the anatomy of that notepad:
+  </p>
+
+  <div class="anatomy-box">
+    <div class="anatomy-line">
+      <span class="anatomy-label method">Method</span>
+      <span class="anatomy-code">GET</span>
+    </div>
+    <div class="anatomy-line">
+      <span class="anatomy-label url">URL</span>
+      <span class="anatomy-code">https://api.pizzashop.com/pizzas/42</span>
+    </div>
+    <div class="anatomy-line">
+      <span class="anatomy-label headers">Headers</span>
+      <span class="anatomy-code">
+        <span class="key">Authorization</span>: Bearer abc123<br>
+        <span class="key">Accept</span>: application/json
+      </span>
+    </div>
+    <div class="anatomy-line">
+      <span class="anatomy-label body">Body</span>
+      <span class="anatomy-code"><em>(empty for GET — only used when sending data)</em></span>
+    </div>
+  </div>
+
+  <div class="tip-grid">
+    <div class="tip-card">
+      <div class="tip-icon">🎬</div>
+      <h5>Method</h5>
+      <p>The <em>verb</em> — what you want to do. Read? Create? Delete? More on this in the next chapter.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">📍</div>
+      <h5>URL (Endpoint)</h5>
+      <p>The address. Just like a street address, it points to a specific thing on the server.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🎟️</div>
+      <h5>Headers</h5>
+      <p>Sticky notes with extra info — who you are, what format you want back, etc.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">📦</div>
+      <h5>Body</h5>
+      <p>The actual data you're sending (when creating or updating). For "just fetching," it's empty.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 4: HTTP Methods -->
+<section class="content" id="methods">
+  <span class="section-tag forest">Chapter 4 · The Verbs</span>
+  <h2>The five magic words: GET, POST, PUT, PATCH, DELETE</h2>
+  <p class="lead">
+    These are the only "actions" REST really cares about. Every interaction with an API boils down to one of these. Learn them once — use them forever. People call this set <strong>CRUD</strong> (Create, Read, Update, Delete).
+  </p>
+
+  <div class="method-grid">
+    <div class="method-card get">
+      <span class="method-tag">GET</span>
+      <h4>"Show me something"</h4>
+      <p>Asks for data without changing anything. Safe and repeatable.</p>
+      <div class="real-world">
+        <strong>Diner:</strong> "Can I see the menu?"<br>
+        <strong>Tech:</strong> Load your Instagram feed.
+      </div>
+    </div>
+
+    <div class="method-card post">
+      <span class="method-tag">POST</span>
+      <h4>"Make something new"</h4>
+      <p>Creates a new thing on the server. Sends data in the body.</p>
+      <div class="real-world">
+        <strong>Diner:</strong> "I'd like to place an order."<br>
+        <strong>Tech:</strong> Sign up for an account.
+      </div>
+    </div>
+
+    <div class="method-card put">
+      <span class="method-tag">PUT</span>
+      <h4>"Replace it entirely"</h4>
+      <p>Overwrites an existing thing completely with the new version you send.</p>
+      <div class="real-world">
+        <strong>Diner:</strong> "Cancel my order and bring me <em>this</em> instead."<br>
+        <strong>Tech:</strong> Replace your entire user profile.
+      </div>
+    </div>
+
+    <div class="method-card patch">
+      <span class="method-tag">PATCH</span>
+      <h4>"Tweak just this part"</h4>
+      <p>Updates only specific fields. The rest stays untouched.</p>
+      <div class="real-world">
+        <strong>Diner:</strong> "Actually, add extra cheese to that pizza."<br>
+        <strong>Tech:</strong> Change only your email address.
+      </div>
+    </div>
+
+    <div class="method-card delete">
+      <span class="method-tag">DELETE</span>
+      <h4>"Get rid of it"</h4>
+      <p>Removes the thing. No body needed. Be careful — usually irreversible.</p>
+      <div class="real-world">
+        <strong>Diner:</strong> "Cancel the whole order, please."<br>
+        <strong>Tech:</strong> Delete a post you regret.
+      </div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>Confused about PUT vs PATCH?</strong> Imagine you have a profile with name, email, and bio. <strong>PUT</strong> = you rewrite all three fields, even ones you didn't change. <strong>PATCH</strong> = you only send the one field you're updating. PATCH is gentler. Both work — teams pick their preference.
+  </div>
+</section>
+
+<!-- SECTION 5: Status Codes -->
+<section class="content" id="codes">
+  <span class="section-tag tomato">Chapter 5 · The Server Replies</span>
+  <h2>Status codes: how the server says "okay" or "nope"</h2>
+  <p class="lead">
+    Every response comes back with a three-digit <strong>status code</strong>. The first digit tells you the vibe instantly. Memorize the families — you'll see them everywhere, from your terminal to that "404 Not Found" page.
+  </p>
+
+  <div class="status-grid">
+    <div class="status-family s2xx">
+      <div class="status-num">2xx</div>
+      <h4>Success ✓</h4>
+      <p style="font-size: 0.85rem; color: var(--ink-soft); margin: 0.5rem 0 0.75rem;">Everything worked. The food's at your table.</p>
+      <ul>
+        <li><span>OK</span><code>200</code></li>
+        <li><span>Created</span><code>201</code></li>
+        <li><span>No Content</span><code>204</code></li>
+      </ul>
+    </div>
+    <div class="status-family s3xx">
+      <div class="status-num">3xx</div>
+      <h4>Redirect ↪</h4>
+      <p style="font-size: 0.85rem; color: var(--ink-soft); margin: 0.5rem 0 0.75rem;">Look somewhere else for what you want.</p>
+      <ul>
+        <li><span>Moved</span><code>301</code></li>
+        <li><span>Found</span><code>302</code></li>
+        <li><span>Not Modified</span><code>304</code></li>
+      </ul>
+    </div>
+    <div class="status-family s4xx">
+      <div class="status-num">4xx</div>
+      <h4>You messed up ✗</h4>
+      <p style="font-size: 0.85rem; color: var(--ink-soft); margin: 0.5rem 0 0.75rem;">The request itself was wrong. Try again differently.</p>
+      <ul>
+        <li><span>Bad Request</span><code>400</code></li>
+        <li><span>Unauthorized</span><code>401</code></li>
+        <li><span>Forbidden</span><code>403</code></li>
+        <li><span>Not Found</span><code>404</code></li>
+      </ul>
+    </div>
+    <div class="status-family s5xx">
+      <div class="status-num">5xx</div>
+      <h4>Server messed up 💥</h4>
+      <p style="font-size: 0.85rem; color: var(--ink-soft); margin: 0.5rem 0 0.75rem;">Not your fault. The kitchen is on fire.</p>
+      <ul>
+        <li><span>Server Error</span><code>500</code></li>
+        <li><span>Bad Gateway</span><code>502</code></li>
+        <li><span>Unavailable</span><code>503</code></li>
+      </ul>
+    </div>
+  </div>
+
+  <p>
+    The famous <span class="hl-tomato">404</span> just means "I looked for what you asked, couldn't find it." It's not the website "being broken" — it's the server politely telling you the thing doesn't exist. And <span class="hl">200</span> is the one you'll see most often — it's just "all good, here's your data."
+  </p>
+</section>
+
+<!-- SECTION 6: JSON -->
+<section class="content" id="json">
+  <span class="section-tag slate">Chapter 6 · The Language</span>
+  <h2>What does the data actually look like? Say hi to JSON.</h2>
+  <p class="lead">
+    APIs send data back in a format called <strong>JSON</strong> (pronounced "Jason," like the name). It's just plain text, structured with curly braces. It looks scary at first, but it's basically a way to write down information that both humans and computers can read.
+  </p>
+
+  <div class="compare-grid">
+    <div class="compare-card english">
+      <h4>↳ In English</h4>
+      <p style="margin-top: 1rem;">
+        "Here's a pizza. Its name is Margherita. It costs $12. It has three toppings: mozzarella, basil, and tomato. It's currently available."
+      </p>
+    </div>
+    <div class="compare-card">
+      <h4>↳ In JSON</h4>
+      <pre><span class="key">{</span>
+  <span class="key">"name"</span>: <span class="string">"Margherita"</span>,
+  <span class="key">"price"</span>: <span class="number">12</span>,
+  <span class="key">"toppings"</span>: [
+    <span class="string">"mozzarella"</span>,
+    <span class="string">"basil"</span>,
+    <span class="string">"tomato"</span>
+  ],
+  <span class="key">"available"</span>: <span class="bool">true</span>
+<span class="key">}</span></pre>
+    </div>
+  </div>
+
+  <p>That's literally the same information, just written in a way computers love. Once you can read JSON, you can read responses from <em>any</em> modern API. Here's the cheat sheet:</p>
+
+  <div class="glossary">
+    <dl class="glossary-item">
+      <dt>{ }</dt>
+      <dd>An <strong>object</strong> — a collection of key-value pairs. Like a fact sheet about one thing.</dd>
+    </dl>
+    <dl class="glossary-item">
+      <dt>[ ]</dt>
+      <dd>An <strong>array</strong> — an ordered list of items. Like a list of pizzas on the menu.</dd>
+    </dl>
+    <dl class="glossary-item">
+      <dt>"text"</dt>
+      <dd>A <strong>string</strong> — words inside double quotes. Names, descriptions, etc.</dd>
+    </dl>
+    <dl class="glossary-item">
+      <dt>42</dt>
+      <dd>A <strong>number</strong> — no quotes. Prices, ages, counts.</dd>
+    </dl>
+    <dl class="glossary-item">
+      <dt>true / false</dt>
+      <dd>A <strong>boolean</strong> — yes or no, on or off.</dd>
+    </dl>
+    <dl class="glossary-item">
+      <dt>null</dt>
+      <dd><strong>Nothing</strong> — used when a value is intentionally empty.</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- SECTION 7: Interactive Playground -->
+<section class="content" id="try">
+  <span class="section-tag mustard">Chapter 7 · Hands On!</span>
+  <h2>Time to make a real API call.</h2>
+  <p class="lead">
+    Enough theory — let's actually talk to a real, public API. We'll use <strong>JSONPlaceholder</strong>, a free practice API everyone uses to learn. Pick a method, hit send, and watch the magic happen.
+  </p>
+
+  <div class="playground">
+    <div class="playground-header">
+      <div class="playground-dots"><span></span><span></span><span></span></div>
+      <span class="playground-title">REST API Playground · live request</span>
+    </div>
+
+    <div class="method-pills">
+      <button class="method-pill get active" data-method="GET" data-url="https://jsonplaceholder.typicode.com/posts/1" data-body="">GET /posts/1</button>
+      <button class="method-pill get" data-method="GET" data-url="https://jsonplaceholder.typicode.com/users/2" data-body="">GET /users/2</button>
+      <button class="method-pill post" data-method="POST" data-url="https://jsonplaceholder.typicode.com/posts" data-body='{"title":"My new post","body":"Hello world!","userId":1}'>POST /posts</button>
+      <button class="method-pill put" data-method="PUT" data-url="https://jsonplaceholder.typicode.com/posts/1" data-body='{"id":1,"title":"Updated","body":"This is updated","userId":1}'>PUT /posts/1</button>
+      <button class="method-pill delete" data-method="DELETE" data-url="https://jsonplaceholder.typicode.com/posts/1" data-body="">DELETE /posts/1</button>
+    </div>
+
+    <div class="url-row">
+      <span class="url-display" id="url-display">https://jsonplaceholder.typicode.com/posts/1</span>
+      <button class="send-btn" id="send-btn">Send Request →</button>
+    </div>
+
+    <div id="body-display" style="display: none; margin-bottom: 1rem;">
+      <div style="font-size: 0.75rem; color: var(--ink-muted); margin-bottom: 0.4rem; text-transform: uppercase; letter-spacing: 0.1em;">Request body</div>
+      <pre style="background: rgba(255,252,246,0.04); padding: 0.75rem; border-radius: 8px; font-size: 0.8rem; color: var(--rose);" id="body-content"></pre>
+    </div>
+
+    <div id="response-meta" class="response-meta" style="display: none;">
+      <span>Status: <span class="status-badge success" id="status-text">200 OK</span></span>
+      <span>Time: <span id="time-text">—</span></span>
+    </div>
+
+    <div class="response-area" id="response">
+      <em style="color: var(--ink-muted);">Pick a method above and click Send to see the response here.</em>
+    </div>
+
+    <p class="playground-hint">
+      💡 Try them in order: <strong>GET</strong> to read, <strong>POST</strong> to create, <strong>PUT</strong> to update, <strong>DELETE</strong> to remove. JSONPlaceholder fakes the writes (nothing is permanently saved), but the responses are real.
+    </p>
+  </div>
+</section>
+
+<!-- SECTION 8: Build Your Own -->
+<section class="content" id="build">
+  <span class="section-tag tomato">Chapter 8 · You Build It</span>
+  <h2>Your turn. Design the API call.</h2>
+  <p class="lead">
+    Reading is one thing — building is another. Here are 50 real-world scenarios, served up randomly. For each one, pick the right method, then the right URL. Get stuck? Hit "Show answer." There's no failing here — every guess teaches something.
+  </p>
+
+  <div class="build-card">
+    <div class="build-scoreboard">
+      <div class="score-pills">
+        <div class="score-pill"><span>Correct</span><span class="score-num" id="score-correct">0</span><span>/</span><span id="score-total">0</span></div>
+        <div class="score-pill streak" id="streak-pill"><span>🔥 Streak</span><span class="score-num" id="score-streak">0</span></div>
+        <div class="score-pill"><span>Best</span><span class="score-num" id="score-best">0</span></div>
+      </div>
+      <div class="build-controls">
+        <button class="icon-btn" id="reveal-btn">💡 Show answer</button>
+        <button class="icon-btn" id="skip-btn">↷ Skip</button>
+      </div>
+    </div>
+
+    <div class="scenario-box">
+      <span class="scenario-tag task" id="scenario-tag">SCENARIO</span>
+      <p class="scenario-text" id="scenario-text">Loading challenge...</p>
+    </div>
+
+    <div class="build-step" id="step-method">
+      <div class="build-step-label">
+        <span class="step-num"><span class="step-num-text">1</span></span>
+        <span>Which HTTP method?</span>
+      </div>
+      <div class="method-choices" id="method-choices">
+        <button class="method-choice" data-method="GET">GET</button>
+        <button class="method-choice" data-method="POST">POST</button>
+        <button class="method-choice" data-method="PUT">PUT</button>
+        <button class="method-choice" data-method="PATCH">PATCH</button>
+        <button class="method-choice" data-method="DELETE">DELETE</button>
+      </div>
+    </div>
+
+    <div class="build-step disabled" id="step-url">
+      <div class="build-step-label">
+        <span class="step-num"><span class="step-num-text">2</span></span>
+        <span>Which URL?</span>
+      </div>
+      <div class="url-choices" id="url-choices"></div>
+    </div>
+
+    <div class="build-feedback" id="build-feedback">
+      <div class="feedback-headline" id="feedback-headline"></div>
+      <div class="feedback-correct-answer" id="feedback-answer" style="display:none;"></div>
+
+      <div class="feedback-block" id="feedback-why" style="display:none;">
+        <div class="feedback-block-label">Why this is right</div>
+        <p id="feedback-why-text"></p>
+      </div>
+
+      <div class="feedback-block" id="feedback-wrongs" style="display:none;">
+        <div class="feedback-block-label">Why the others miss</div>
+        <ul class="feedback-wrongs-list" id="feedback-wrongs-list"></ul>
+      </div>
+
+      <p class="feedback-text" id="feedback-text"></p>
+    </div>
+
+    <div style="text-align: center; margin-top: 1.5rem;">
+      <button class="build-next" id="build-next" style="display:none;">Next challenge →</button>
+    </div>
+
+    <p class="build-tip">
+      💡 Tip: in REST, the action lives in the HTTP <em>method</em> — never as a verb in the URL. <code style="background:var(--bg-soft); padding: 0.1rem 0.3rem; border-radius: 3px;">/deletePost/7</code> is wrong; <code style="background:var(--bg-soft); padding: 0.1rem 0.3rem; border-radius: 3px;">DELETE /posts/7</code> is right.
+    </p>
+  </div>
+</section>
+
+<!-- SECTION 9: A real-world flow -->
+<section class="content" id="flow">
+  <span class="section-tag forest">Chapter 9 · The Big Picture</span>
+  <h2>What happens when you use Instagram?</h2>
+  <p class="lead">
+    Let's stitch it all together. Here's a (simplified) play-by-play of the API calls happening behind a typical "open the app, like a post, log out" session. Imagine each step as the waiter running back and forth.
+  </p>
+
+  <div class="flow-steps">
+    <div class="flow-step">
+      <div class="flow-num">1</div>
+      <div class="flow-content">
+        <h5>You open the app</h5>
+        <p>The app asks for your latest feed.</p>
+        <span class="req"><span class="m-get">GET</span> /feed?userId=you</span>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">2</div>
+      <div class="flow-content">
+        <h5>Server returns posts (200 OK)</h5>
+        <p>You receive a JSON array of posts, complete with image URLs, captions, and like counts.</p>
+        <span class="req">← <span class="m-get">200 OK</span> [&nbsp;{post1}, {post2}, ... ]</span>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">3</div>
+      <div class="flow-content">
+        <h5>You double-tap to like a post</h5>
+        <p>The app sends a brand-new "like" to the server.</p>
+        <span class="req"><span class="m-post">POST</span> /posts/892/likes</span>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">4</div>
+      <div class="flow-content">
+        <h5>Server confirms (201 Created)</h5>
+        <p>"Like" is saved. The heart turns red on your screen.</p>
+        <span class="req">← <span class="m-get">201 Created</span></span>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">5</div>
+      <div class="flow-content">
+        <h5>You change your bio</h5>
+        <p>Only one field changed, so PATCH is perfect.</p>
+        <span class="req"><span class="m-put">PATCH</span> /users/you &nbsp; { "bio": "✌️" }</span>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">6</div>
+      <div class="flow-content">
+        <h5>You delete an old post</h5>
+        <p>Gone forever (or at least, no longer in your feed).</p>
+        <span class="req"><span class="m-delete">DELETE</span> /posts/123</span>
+      </div>
+    </div>
+  </div>
+
+  <p>Every modern app you use works like this. Open the developer tools in your browser, go to the "Network" tab, and reload any website — you'll see dozens of API calls happening in real time. It's hidden plumbing, and now you can see it.</p>
+</section>
+
+<!-- SECTION 10: Quiz -->
+<section class="content">
+  <div class="quiz">
+    <h3>★ Quick check — did it stick?</h3>
+    <p style="margin-bottom: 0;">No grades. No pressure. Just three quick ones to test the concepts.</p>
+
+    <div class="quiz-question" data-correct="2">
+      <p>1. You want to fetch the list of all your friends. Which method do you use?</p>
+      <div class="quiz-options">
+        <button class="quiz-option">A) POST</button>
+        <button class="quiz-option">B) DELETE</button>
+        <button class="quiz-option">C) GET</button>
+        <button class="quiz-option">D) PATCH</button>
+      </div>
+      <div class="quiz-feedback"></div>
+    </div>
+
+    <div class="quiz-question" data-correct="1">
+      <p>2. You see a <code>404</code> status code. What does it mean?</p>
+      <div class="quiz-options">
+        <button class="quiz-option">A) The server is down</button>
+        <button class="quiz-option">B) The thing you asked for doesn't exist</button>
+        <button class="quiz-option">C) You're not logged in</button>
+        <button class="quiz-option">D) Everything worked perfectly</button>
+      </div>
+      <div class="quiz-feedback"></div>
+    </div>
+
+    <div class="quiz-question" data-correct="0">
+      <p>3. You want to update only the user's email — leave everything else alone. Best method?</p>
+      <div class="quiz-options">
+        <button class="quiz-option">A) PATCH</button>
+        <button class="quiz-option">B) DELETE</button>
+        <button class="quiz-option">C) GET</button>
+        <button class="quiz-option">D) POST</button>
+      </div>
+      <div class="quiz-feedback"></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 11: Resources -->
+<section class="content" id="next">
+  <span class="section-tag slate">Chapter 10 · Keep Going</span>
+  <h2>Where to go next</h2>
+  <p class="lead">
+    You now know more about REST APIs than 90% of people. To go from "I get it" to "I can build it," here are the best next stops.
+  </p>
+
+  <div class="resources-grid">
+    <a class="resource-link" href="https://jsonplaceholder.typicode.com/" target="_blank" rel="noopener">
+      <h5>JSONPlaceholder →</h5>
+      <p>Free practice API with users, posts, comments. The training ground.</p>
+    </a>
+    <a class="resource-link" href="https://www.postman.com/downloads/" target="_blank" rel="noopener">
+      <h5>Postman →</h5>
+      <p>The most popular app for testing APIs. Beautiful, beginner-friendly UI.</p>
+    </a>
+    <a class="resource-link" href="https://httpstatusdogs.com/" target="_blank" rel="noopener">
+      <h5>HTTP Status Dogs →</h5>
+      <p>Every status code, illustrated with a dog. The internet at its best.</p>
+    </a>
+    <a class="resource-link" href="https://developer.mozilla.org/en-US/docs/Web/HTTP" target="_blank" rel="noopener">
+      <h5>MDN HTTP Docs →</h5>
+      <p>The definitive reference. Bookmark this for when you have questions.</p>
+    </a>
+    <a class="resource-link" href="https://restfulapi.net/" target="_blank" rel="noopener">
+      <h5>RESTful API Guide →</h5>
+      <p>Deeper dive into REST principles, best practices, and design patterns.</p>
+    </a>
+    <a class="resource-link" href="https://publicapis.dev/" target="_blank" rel="noopener">
+      <h5>Public APIs Directory →</h5>
+      <p>Hundreds of free APIs to play with — Pokémon, weather, dogs, NASA.</p>
+    </a>
+  </div>
+
+  <div class="callout" style="margin-top: 2rem;">
+    <strong>Pro move:</strong> Open the Network tab in your browser (F12 → "Network") and reload any website. You're now watching every API call in real time. This is the developer's secret superpower — and now it's yours.
+  </div>
+</section>
+
+<footer>
+  <h3>You did it. 🎉</h3>
+  <p>You started this page knowing nothing about APIs, and you're leaving able to read JSON, fire off a real REST request, and explain status codes to your friends. That's not a small thing.</p>
+  <p style="margin-top: 1rem;">If you found this helpful, send it to a classmate who's stuck on the same stuff.</p>
+  <div class="footer-mini">
+    Built with care · No tracking · No login · Just learning.<br>
+    Save this file (Ctrl/Cmd+S) and share away.
+  </div>
+</footer>
+
+<script>
+  // Progress bar
+  const progressBar = document.getElementById('progress');
+  window.addEventListener('scroll', () => {
+    const scrollTop = window.pageYOffset;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const scrolled = (scrollTop / docHeight) * 100;
+    progressBar.style.width = scrolled + '%';
+  });
+
+  // JSON syntax highlighter
+  function syntaxHighlight(json) {
+    if (typeof json !== 'string') json = JSON.stringify(json, null, 2);
+    json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, (match) => {
+      let cls = 'number';
+      if (/^"/.test(match)) {
+        cls = /:$/.test(match) ? 'key' : 'string';
+      } else if (/true|false/.test(match)) {
+        cls = 'bool';
+      } else if (/null/.test(match)) {
+        cls = 'null';
+      }
+      return `<span class="${cls}">${match}</span>`;
+    });
+  }
+
+  // Playground
+  const pills = document.querySelectorAll('.method-pill');
+  const urlDisplay = document.getElementById('url-display');
+  const sendBtn = document.getElementById('send-btn');
+  const responseArea = document.getElementById('response');
+  const responseMeta = document.getElementById('response-meta');
+  const statusText = document.getElementById('status-text');
+  const timeText = document.getElementById('time-text');
+  const bodyDisplay = document.getElementById('body-display');
+  const bodyContent = document.getElementById('body-content');
+
+  let currentMethod = 'GET';
+  let currentUrl = 'https://jsonplaceholder.typicode.com/posts/1';
+  let currentBody = '';
+
+  function updateBodyDisplay() {
+    if (currentBody) {
+      bodyDisplay.style.display = 'block';
+      bodyContent.innerHTML = syntaxHighlight(JSON.parse(currentBody));
+    } else {
+      bodyDisplay.style.display = 'none';
+    }
+  }
+
+  pills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      pills.forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      currentMethod = pill.dataset.method;
+      currentUrl = pill.dataset.url;
+      currentBody = pill.dataset.body;
+      urlDisplay.textContent = currentUrl;
+      updateBodyDisplay();
+      responseArea.innerHTML = `<em style="color: var(--ink-muted);">Ready to send a ${currentMethod} request. Click Send →</em>`;
+      responseMeta.style.display = 'none';
+    });
+  });
+
+  // Mock responses — used when the real fetch fails (e.g., opening the file locally
+  // via file://, or behind a corporate firewall). Real responses from JSONPlaceholder.
+  const mockResponses = {
+    'GET|https://jsonplaceholder.typicode.com/posts/1': {
+      status: 200, statusText: 'OK',
+      body: {
+        userId: 1, id: 1,
+        title: "sunt aut facere repellat provident occaecati excepturi optio reprehenderit",
+        body: "quia et suscipit\nsuscipit recusandae consequuntur expedita et cum reprehenderit molestiae ut ut quas totam\nnostrum rerum est autem sunt rem eveniet architecto"
+      }
+    },
+    'GET|https://jsonplaceholder.typicode.com/users/2': {
+      status: 200, statusText: 'OK',
+      body: {
+        id: 2, name: "Ervin Howell", username: "Antonette",
+        email: "Shanna@melissa.tv",
+        address: { street: "Victor Plains", suite: "Suite 879", city: "Wisokyburgh", zipcode: "90566-7771" },
+        phone: "010-692-6593 x09125", website: "anastasia.net",
+        company: { name: "Deckow-Crist", catchPhrase: "Proactive didactic contingency" }
+      }
+    },
+    'POST|https://jsonplaceholder.typicode.com/posts': { status: 201, statusText: 'Created', echoBody: true, addId: 101 },
+    'PUT|https://jsonplaceholder.typicode.com/posts/1': { status: 200, statusText: 'OK', echoBody: true },
+    'DELETE|https://jsonplaceholder.typicode.com/posts/1': { status: 200, statusText: 'OK', body: {} }
+  };
+
+  function getMockResponse(method, url, body) {
+    const key = method + '|' + url;
+    const mock = mockResponses[key];
+    if (!mock) return null;
+    let respBody = mock.body !== undefined ? mock.body : null;
+    if (mock.echoBody && body) {
+      try {
+        respBody = JSON.parse(body);
+        if (mock.addId) respBody.id = mock.addId;
+      } catch (e) { respBody = { error: 'Invalid body' }; }
+    }
+    return { status: mock.status, statusText: mock.statusText, body: respBody };
+  }
+
+  sendBtn.addEventListener('click', async () => {
+    sendBtn.disabled = true;
+    sendBtn.textContent = 'Sending...';
+    responseArea.innerHTML = `<em style="color: var(--ink-muted);">Asking the waiter <span class="loading-dots"><span>.</span><span>.</span><span>.</span></span></em>`;
+    responseMeta.style.display = 'none';
+
+    const startTime = performance.now();
+    let usedFallback = false;
+
+    const options = {
+      method: currentMethod,
+      headers: { 'Content-Type': 'application/json; charset=UTF-8' }
+    };
+    if (currentBody && (currentMethod === 'POST' || currentMethod === 'PUT' || currentMethod === 'PATCH')) {
+      options.body = currentBody;
+    }
+
+    let respStatus, respStatusText, respData, respOk;
+
+    try {
+      const res = await fetch(currentUrl, options);
+      const text = await res.text();
+      try { respData = JSON.parse(text); } catch { respData = text || '(empty response)'; }
+      respStatus = res.status;
+      respStatusText = res.statusText || '';
+      respOk = res.ok;
+    } catch (err) {
+      // Network failed — try mock response for demo continuity
+      const mock = getMockResponse(currentMethod, currentUrl, currentBody);
+      if (mock) {
+        usedFallback = true;
+        respStatus = mock.status;
+        respStatusText = mock.statusText;
+        respData = mock.body;
+        respOk = mock.status >= 200 && mock.status < 300;
+      } else {
+        // No mock available, show error
+        const elapsed = Math.round(performance.now() - startTime);
+        statusText.textContent = 'Network Error';
+        statusText.className = 'status-badge error';
+        timeText.textContent = `${elapsed}ms`;
+        responseMeta.style.display = 'flex';
+        responseArea.innerHTML = `<pre style="color: var(--rose);">Couldn't reach the API and no offline fallback is available.\n\nThis usually means: your network is blocking the call, or you're opening the file directly from disk (file://).</pre>`;
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Send Request →';
+        return;
+      }
+    }
+
+    const elapsed = Math.round(performance.now() - startTime);
+    statusText.textContent = `${respStatus} ${respStatusText}`;
+    statusText.className = `status-badge ${respOk ? 'success' : 'error'}`;
+    timeText.textContent = `${elapsed}ms${usedFallback ? ' · offline demo' : ''}`;
+    responseMeta.style.display = 'flex';
+
+    const prefix = usedFallback
+      ? `<div style="background: rgba(224,168,46,0.15); border-left: 3px solid var(--mustard); padding: 0.5rem 0.75rem; margin-bottom: 0.75rem; font-size: 0.75rem; color: var(--mustard); border-radius: 4px;">⚡ Showing a simulated response — the real API couldn't be reached (network blocked or opened locally). The data below mirrors what the live API would return.</div>`
+      : '';
+
+    if (typeof respData === 'object' && respData !== null) {
+      responseArea.innerHTML = prefix + `<pre>${syntaxHighlight(respData)}</pre>`;
+    } else {
+      responseArea.innerHTML = prefix + `<pre>${respData || '(empty)'}</pre>`;
+    }
+
+    sendBtn.disabled = false;
+    sendBtn.textContent = 'Send Request →';
+  });
+
+  // Init body display
+  updateBodyDisplay();
+
+  // Quiz
+  document.querySelectorAll('.quiz-question').forEach(q => {
+    const correct = parseInt(q.dataset.correct);
+    const options = q.querySelectorAll('.quiz-option');
+    const feedback = q.querySelector('.quiz-feedback');
+    options.forEach((opt, i) => {
+      opt.addEventListener('click', () => {
+        if (q.dataset.answered) return;
+        q.dataset.answered = 'true';
+        if (i === correct) {
+          opt.classList.add('correct');
+          feedback.className = 'quiz-feedback show correct';
+          feedback.textContent = '✓ Spot on! ' + getExplanation(q, true);
+        } else {
+          opt.classList.add('wrong');
+          options[correct].classList.add('correct');
+          feedback.className = 'quiz-feedback show wrong';
+          feedback.textContent = '✗ Not quite. ' + getExplanation(q, false);
+        }
+      });
+    });
+  });
+
+  // ============================================================
+  // BUILD YOUR OWN — 50 randomized scenarios
+  // ============================================================
+  const challenges = [
+    // ===== GET (10) =====
+    { p: "Your reader app needs to display blog post 42.", m: "GET", u: "/posts/42", f: "task",
+      why: "You're reading existing data without changing anything — that's exactly what GET is for. The URL /posts/42 acts like an address: it points to the posts collection, then to item number 42 inside it. The work (reading) is described by the method; the URL just describes WHAT you're pointing at.",
+      w: [
+        { u: "/post/42", x: "Almost right, but uses singular 'post'. Most APIs stick with one consistent spelling — /posts is the whole list, /posts/42 is one specific post inside it. Same word everywhere = predictable URLs you can guess." },
+        { u: "/posts/get/42", x: "Sneaks the word 'get' into the URL — but GET is already the method you're using. Saying it in both places is redundant; the URL only needs to point at the target." },
+        { u: "/getPost?id=42", x: "Same trap: 'getPost' jams the action into the URL. Think of the URL as a destination address and the method as the delivery instruction — keep them in separate lanes." }
+      ] },
+    { p: "Loading your own profile page in a social app.", m: "GET", u: "/users/me", f: "ui",
+      why: "GET reads data, and you're reading your own profile. /users/me is a widely-used shortcut meaning 'whichever user is currently logged in' — the server figures out who 'me' is from your login token, so the app doesn't need to know its own user ID.",
+      w: [
+        { u: "/me", x: "Too vague on its own. Without /users/ first, the server doesn't know what kind of 'me' you mean — your messages? your photos? your profile? URLs need a category prefix to be unambiguous." },
+        { u: "/profile/me", x: "Not broken, just inconsistent. If you call them /users everywhere else, switching to /profile here makes the API harder to remember. Pick one collection name and stick with it." },
+        { u: "/users/getMe", x: "'getMe' puts the action in the URL — but GET already means 'read'. You're saying it twice. The URL just names the target." }
+      ] },
+    { p: "User taps the 'Shoes' tab in a shopping app.", m: "GET", u: "/products?category=shoes", f: "ui",
+      why: "Reading data = GET. The ?category=shoes part is a query parameter — extra info attached after a ? sign. Think of query params as filter settings: 'give me products, but only the ones tagged shoes'. They're perfect for searches, filters, and pagination because you can mix and match them.",
+      w: [
+        { u: "/shoes", x: "Hardcodes 'shoes' as its own URL. That means you'd need a brand new URL for every category (/shirts, /pants, /hats, /sunglasses...). With /products?category=shoes, ONE endpoint handles every category — just change the value after the equals sign." },
+        { u: "/category/shoes", x: "Makes 'category' the main thing in the URL — but in this app, products are what you're fetching. Categories are just labels you filter by. The URL should point at what you're getting back (products)." },
+        { u: "/products/shoes", x: "Looks reasonable but breaks a common pattern: /products/{something} usually means 'one specific product with that ID'. /products/45 = product number 45; /products/shoes would suggest a product literally named 'shoes', not a filter." }
+      ] },
+    { p: "Show all songs inside playlist 15.", m: "GET", u: "/playlists/15/songs", f: "task",
+      why: "GET reads existing data. The URL is read like a path of ownership: playlists → number 15 → its songs. This nesting is how REST APIs describe relationships — these aren't just any songs, they're the songs belonging to that specific playlist.",
+      w: [
+        { u: "/songs/playlist/15", x: "Reads in reverse: songs → playlist → 15. That order doesn't tell a clean story. Nesting should flow from the bigger container down to the smaller thing inside it (a playlist holds songs, not the other way around)." },
+        { u: "/playlists/15/getSongs", x: "'getSongs' puts the action in the URL, but GET already means 'read'. Drop it — the URL only needs to point WHERE you're reading from." },
+        { u: "/songs?playlist=15", x: "Works technically, but loses the parent-child clarity. /playlists/15/songs reads more naturally as 'this playlist's songs'. Use query params for optional filters; use nesting for clear ownership." }
+      ] },
+    { p: "User opens their order history page.", m: "GET", u: "/orders", f: "ui",
+      why: "GET reads. When you point at a collection name with no ID after it (just /orders), you're saying 'give me all of them' — back comes a list. /orders/42 would narrow it down to one specific order; /orders alone is the whole bunch.",
+      w: [
+        { u: "/order", x: "Singular instead of plural. The convention is to keep one consistent spelling: /orders is the list, /orders/42 is one order. Sticking with plural everywhere means URLs are predictable." },
+        { u: "/orders/all", x: "'/all' is redundant. Pointing at the collection (/orders) already means 'all of them'. Extra words like /all or /list just add clutter." },
+        { u: "/getAllOrders", x: "Two problems in one URL: an action word ('get') AND a compound name ('AllOrders'). Clean REST sticks close to plain English: /orders does the job." }
+      ] },
+    { p: "Weather app shows current temperature in Helsinki.", m: "GET", u: "/weather?city=helsinki", f: "task",
+      why: "GET reads. Query parameters (?city=helsinki) are perfect for one-off inputs like a search term or city name — they're optional and easy to chain together (?city=helsinki&units=metric&forecast=7day).",
+      w: [
+        { u: "/weather/helsinki", x: "Puts Helsinki in the path, which suggests cities are fixed resources the API tracks. But weather is the resource you're fetching; the city is just a filter telling it where to look. Path is for what you're fetching, query is for filtering." },
+        { u: "/getWeather/helsinki", x: "'getWeather' bakes the action into the URL — GET already means 'read'." },
+        { u: "/cities/helsinki/weather", x: "Switches the focus to cities, but this app isn't about managing cities — it's about reading weather. The URL should reflect what the API actually fetches." }
+      ] },
+    { p: "User scrolls down to see all comments on post 100.", m: "GET", u: "/posts/100/comments", f: "ui",
+      why: "GET reads. /posts/100/comments uses nesting to express ownership: these aren't just any comments — they're the comments belonging to post 100. Nesting describes relationships clearly, so the URL almost reads like a sentence.",
+      w: [
+        { u: "/comments?post=100", x: "Works, but loses the parent-child relationship from the URL. The nested form /posts/100/comments reads more naturally — comments belong to a post, so the URL shows that ownership directly." },
+        { u: "/posts/100/getComments", x: "'getComments' is the action stuffed into the URL — but GET already means 'read'. Drop it." },
+        { u: "/comments/100", x: "Ambiguous. /comments/100 looks like 'comment number 100' — one specific comment, not the comments belonging to post 100. The nested form removes that confusion." }
+      ] },
+    { p: "Show Alice's friend list.", m: "GET", u: "/users/alice/friends", f: "task",
+      why: "GET reads. The URL tells a story left-to-right: users → alice → her friends. Nesting like this makes the API self-describing — you can guess what it returns without reading any documentation.",
+      w: [
+        { u: "/friends/alice", x: "Reads as 'friends → alice', which is ambiguous. Are you asking for Alice's friends, or for the friend who happens to be named Alice? Starting with /users makes the meaning unambiguous." },
+        { u: "/alice/friends", x: "Skips the collection name. Without /users/ first, 'alice' could be anything — a user, a song title, a tag. URLs need that category prefix to be predictable." },
+        { u: "/users/friends/alice", x: "Wrong order. Currently reads as 'users → friends → alice', which suggests Alice is a friend belonging to someone called 'users'. The path should flow: collection → specific item → relationship." }
+      ] },
+    { p: "Show the 5 most recent tweets on the homepage.", m: "GET", u: "/tweets?limit=5", f: "task",
+      why: "GET reads. ?limit=5 is a query parameter that filters how many results come back. Pagination params like limit, offset, page, and sort are the standard way to control result lists — they're optional toppings on the request, not part of the address itself.",
+      w: [
+        { u: "/tweets/5", x: "Looks like 'tweet number 5' — one specific tweet, not the 5 most recent ones. /tweets/{n} usually means 'the tweet with ID n', not 'n tweets'." },
+        { u: "/tweets/recent/5", x: "Cramming '/recent/5' into the path makes it look like /recent is a subcategory and 5 is its ID. The cleaner approach: keep the path simple (/tweets) and let query params (?limit=5) control filtering." },
+        { u: "/getTweets?count=5", x: "'getTweets' puts the action in the URL — GET already means 'read'. Drop it; use just /tweets." }
+      ] },
+    { p: "User clicks on a video with ID 'abc123'.", m: "GET", u: "/videos/abc123", f: "ui",
+      why: "GET reads. IDs don't have to be numbers — they can be strings (YouTube's video IDs look like 'dQw4w9WgXcQ'). The pattern stays the same: /videos for the whole collection, /videos/{id} for one specific item, whether the ID is digits or letters.",
+      w: [
+        { u: "/video/abc123", x: "Singular instead of plural. The convention is consistent plural: /videos for the list, /videos/abc123 for one item." },
+        { u: "/play/abc123", x: "Puts 'play' in the URL — but 'play' is what the app does AFTER fetching the video data, not the API call itself. The API just retrieves the video info; the app handles playing it." },
+        { u: "/videos?id=abc123", x: "Uses a query parameter where a path segment is more natural. Path is for identifying which resource (/videos/abc123 = this specific video); query is for filtering or searching across many (/videos?type=music)." }
+      ] },
+
+    // ===== POST (10) =====
+    { p: "User fills out the sign-up form and clicks 'Create Account'.", m: "POST", u: "/users", f: "ui",
+      why: "POST creates new things. Send POST to the collection URL (/users) and it adds a new user to it — the server picks an ID and returns the newly-created user. The signup data (name, email, password) rides along in the request body.",
+      w: [
+        { u: "/users/new", x: "'/new' is redundant — POST already means 'create new'. The collection URL alone (/users) is enough; adding '/new' just clutters the URL." },
+        { u: "/createUser", x: "Action ('create') is in the URL. But POST is already the 'create' method — saying it twice is repetitive. Drop the verb; use plain /users." },
+        { u: "/signup", x: "Treats signup as its own endpoint name, but signup is conceptually 'create a user'. The REST-clean way is POST /users — same goes for /register, /add, /create, etc." }
+      ] },
+    { p: "User writes a new tweet and hits 'Post'.", m: "POST", u: "/tweets", f: "ui",
+      why: "POST creates. Sending POST to /tweets adds a new tweet to the collection — the tweet content (text, image, hashtags) goes in the request body. Server assigns an ID, returns the new tweet back.",
+      w: [
+        { u: "/tweets/new", x: "'/new' is redundant — POST already means 'create new'." },
+        { u: "/createTweet", x: "Action in URL ('create') — drop it. POST is the action; /tweets is the target." },
+        { u: "/tweet", x: "Singular instead of plural. Stick with /tweets — it's the collection name, used both for the list and for creating new ones." }
+      ] },
+    { p: "User types a comment under post 100 and hits Send.", m: "POST", u: "/posts/100/comments", f: "ui",
+      why: "POST creates a new comment, nested under post 100. The URL provides the context (which post the comment belongs to) and the body holds the comment text — clean separation between 'where it belongs' and 'what it says'.",
+      w: [
+        { u: "/comments", x: "Doesn't say which post the comment belongs to. Without nesting (/posts/100/), you'd have to stuff the post ID into the body — messier and less clear from just looking at the URL." },
+        { u: "/posts/100/addComment", x: "'addComment' is the action in the URL — POST already means 'add'. Drop it." },
+        { u: "/comments?post=100", x: "Uses a query parameter to attach the comment to a post. Query params are good for filtering/searching, but for CREATE operations on nested resources, the path form (/posts/100/comments) is more conventional and self-explanatory." }
+      ] },
+    { p: "Checkout — user clicks 'Place order'.", m: "POST", u: "/orders", f: "ui",
+      why: "POST creates a new order. The body holds all the order details — items, quantities, delivery address, payment. Server creates the record, assigns an order number, returns the saved order back so the app can show a confirmation page.",
+      w: [
+        { u: "/order", x: "Singular. Use plural collection names everywhere — /orders for the list, /orders/42 for one specific order. Same word in both keeps things predictable." },
+        { u: "/checkout", x: "'checkout' is the name of the user flow (the screen they're on), not the resource being created. What's actually being created is an ORDER, so the URL should be /orders." },
+        { u: "/orders/create", x: "'/create' is redundant — POST already means 'create'. Just POST to /orders." }
+      ] },
+    { p: "User uploads a new photo to their gallery.", m: "POST", u: "/photos", f: "task",
+      why: "POST creates. /photos is the collection — POST to it adds a new photo. The image file goes in the body. Server stores the image, generates an ID, and returns the photo's metadata (URL, dimensions, file size, etc.).",
+      w: [
+        { u: "/upload", x: "Treats 'upload' as the resource. But 'upload' is the action (which POST already implies); the actual resource is the photo. POST /photos is clearer." },
+        { u: "/photos/upload", x: "'/upload' is redundant — POST already implies 'create/add'. Drop it." },
+        { u: "/uploadPhoto", x: "Action in URL ('upload') and compound name. Clean form: POST /photos." }
+      ] },
+    { p: "User adds a new event to their calendar.", m: "POST", u: "/events", f: "task",
+      why: "POST to /events creates a new event in the collection. The event details (title, start time, end time, location, invitees) go in the body. Server saves it and returns the new event with its ID.",
+      w: [
+        { u: "/calendar/add", x: "Two issues: '/add' is the action (POST already implies it), and the resource being created is an event, not a calendar. /events is more accurate." },
+        { u: "/events/new", x: "'/new' is redundant — POST already means 'create new'." },
+        { u: "/addEvent", x: "Action ('add') in the URL. Just POST /events." }
+      ] },
+    { p: "Add a song to playlist 15.", m: "POST", u: "/playlists/15/songs", f: "task",
+      why: "POST creates a new entry inside playlist 15. The nesting (/playlists/15/songs) shows ownership — the song is being added specifically to that playlist. The body tells the server which song to add (usually a song ID, since the song already exists in the library).",
+      w: [
+        { u: "/songs/add?playlist=15", x: "Two anti-patterns rolled into one: action ('add') in the URL, and a query parameter where path nesting would be cleaner. The natural REST form: POST /playlists/15/songs." },
+        { u: "/playlists/15/addSong", x: "'addSong' puts the action in the URL — POST already means 'add'." },
+        { u: "/songs/playlist/15", x: "Wrong nesting order. URLs should flow from the bigger container down: playlists → 15 → its songs. Reversing it doesn't make sense as a 'path of ownership'." }
+      ] },
+    { p: "User taps the ❤️ Like button on post 42.", m: "POST", u: "/posts/42/likes", f: "ui",
+      why: "POST creates a new resource. A 'like' is a tiny record saying 'this user liked this post' — POST /posts/42/likes means 'add a like to post 42'. The nesting shows the relationship: this like belongs to that specific post. (Un-liking later? That's DELETE on the same URL.)",
+      w: [
+        { u: "/likes/42", x: "Ambiguous — is 42 the like's ID or the post's ID? Nesting (/posts/42/likes) makes it clear: 42 belongs to the post, and we're adding a like to it." },
+        { u: "/posts/42/like", x: "Singular 'like' reads like a verb (the action of liking). Treating it as a plural noun (/likes) is more REST-y — there can be many likes, and /likes is the collection of them on this post." },
+        { u: "/likePost/42", x: "'likePost' is an action verb in the URL. POST already says 'create' — so we're creating a like (a thing), not 'doing the like action'. Subtle but important." }
+      ] },
+    { p: "User submits the login form.", m: "POST", u: "/sessions", f: "ui",
+      why: "POST creates. Login is conceptually 'create a new session' — the server creates a session record (proof that you're authenticated) and gives you back a token. POST /sessions captures that idea perfectly. Logging out later? DELETE /sessions/current — symmetrical.",
+      w: [
+        { u: "/login", x: "Treats login as a resource. But login is an action, and the action is already POST (create). The thing being created is a session." },
+        { u: "/auth/login", x: "Same issue — /login is an action word. Also nests under /auth, which varies by API. The cleaner pattern is POST /sessions." },
+        { u: "/users/login", x: "Mixes user routes with login. /users is for managing user records (signup, profile edits, etc.). Login is about session creation — it deserves its own concept." }
+      ] },
+    { p: "User sends a direct message to a friend.", m: "POST", u: "/messages", f: "task",
+      why: "POST creates a new message in the collection. The recipient, message body, and any attachments all go in the request body. Server stores the message, gives it an ID, and (in the background) delivers it to the recipient.",
+      w: [
+        { u: "/sendMessage", x: "Action in URL ('send') — POST already means 'create/send'. Just POST /messages." },
+        { u: "/messages/send", x: "'/send' is redundant when POST is already the method." },
+        { u: "/dm/new", x: "Two issues — non-standard collection name (most APIs use /messages, /conversations, or /chats), and '/new' is redundant with POST." }
+      ] },
+
+    // ===== PUT (10) =====
+    { p: "User edits every field in their profile and clicks Save.", m: "PUT", u: "/users/42", f: "task",
+      why: "PUT replaces an existing resource entirely. The URL /users/42 points at user 42 (same URL you'd use with GET). The body contains the complete new profile — every field, even ones that didn't change. Server overwrites the existing record top to bottom.",
+      w: [
+        { u: "/users/42/update", x: "'/update' is redundant — PUT already means 'update' (specifically: replace). Saying it in the URL just duplicates what the method already conveys." },
+        { u: "/updateUser/42", x: "Action ('update') in the URL. PUT is already the action; the URL just needs to identify WHICH user is being replaced — that's /users/42." },
+        { u: "/users/42/replace", x: "'/replace' is literally what PUT means. Don't say the method's job twice — once is enough." }
+      ] },
+    { p: "User completely rewrites and resaves blog post 7.", m: "PUT", u: "/posts/7", f: "task",
+      why: "PUT replaces. When every field of post 7 is changing, you send the whole new version in the body and PUT overwrites the existing one. Same URL as GET — the method tells the server WHAT to do with it (read vs replace).",
+      w: [
+        { u: "/posts/7/edit", x: "'/edit' is UI language (the 'edit screen' the user clicks into), not API language. The API operation is PUT — replace this resource." },
+        { u: "/posts/edit/7", x: "Same issue, just shuffled — 'edit' is still the action stuffed into the path." },
+        { u: "/editPost/7", x: "'editPost' is the action in disguise. Clean form: PUT /posts/7." }
+      ] },
+    { p: "App syncs the entire shopping cart with the server.", m: "PUT", u: "/cart", f: "task",
+      why: "PUT replaces. The cart is one resource (yours), and you're syncing the entire updated contents in one go — every item, every quantity. PUT says 'here's the new full version, replace what you had'. Good fit for batch syncs where the whole thing changes at once.",
+      w: [
+        { u: "/cart/sync", x: "'/sync' describes what you're doing, but PUT already means 'replace with this new version'. Drop the verb." },
+        { u: "/updateCart", x: "Action ('update') in the URL. PUT is the action; the URL just names the resource." },
+        { u: "/cart/update", x: "Same — '/update' is what PUT already means." }
+      ] },
+    { p: "Reschedule appointment 5 with new time, location, and notes.", m: "PUT", u: "/appointments/5", f: "task",
+      why: "PUT replaces. Rescheduling changes multiple fields at once (time, location, notes) — you're sending a complete new version of appointment 5. PUT is the right method when you have the entire updated object ready.",
+      w: [
+        { u: "/appointments/5/reschedule", x: "'/reschedule' is what PUT already does — replace the resource. The action goes in the method; the URL just identifies which appointment." },
+        { u: "/reschedule/5", x: "Treats 'reschedule' as a resource. But reschedule is an action, not a thing. The resource is /appointments/5." },
+        { u: "/appointments/reschedule/5", x: "Same anti-pattern, just shuffled — 'reschedule' is the action word in the middle of the path." }
+      ] },
+    { p: "Admin rewrites product 100's listing from scratch.", m: "PUT", u: "/products/100", f: "task",
+      why: "PUT replaces. When an admin rewrites the entire product listing — title, description, price, images, all of it — they're sending a complete new version. PUT overwrites what's there. Same URL as GET, just with a body and a different method.",
+      w: [
+        { u: "/products/100/edit", x: "'/edit' is UI flow language ('edit page'), not API language. The API operation is PUT." },
+        { u: "/products/edit/100", x: "Same problem — '/edit' is still the action stuffed into the path." },
+        { u: "/updateProduct/100", x: "Action in URL. Just PUT /products/100." }
+      ] },
+    { p: "User edits all fields of contact 12 and clicks Save.", m: "PUT", u: "/contacts/12", f: "ui",
+      why: "PUT replaces. Editing every field and saving means the whole contact record gets sent in the body — including fields that didn't change. PUT overwrites the existing version entirely.",
+      w: [
+        { u: "/contacts/12/update", x: "'/update' is what PUT means — drop the duplicate." },
+        { u: "/updateContact/12", x: "Action ('update') in the URL." },
+        { u: "/contacts/edit/12", x: "'/edit' is UI language, not API language." }
+      ] },
+    { p: "User uploads a new avatar, replacing the old one entirely.", m: "PUT", u: "/users/me/avatar", f: "ui",
+      why: "PUT replaces. The avatar is its own little resource (/users/me/avatar = 'my avatar'). Uploading a new one replaces the old one completely — perfect job for PUT. The new image file goes in the body.",
+      w: [
+        { u: "/avatar/upload", x: "Two issues: '/upload' is the action (PUT already implies it), and /avatar alone is ambiguous (whose avatar?). The /users/me/ prefix makes it clear." },
+        { u: "/users/me/avatar/replace", x: "'/replace' is exactly what PUT means. Don't repeat the method in the URL." },
+        { u: "/uploadAvatar", x: "Action ('upload') in URL. Clean form: PUT /users/me/avatar." }
+      ] },
+    { p: "Replace playlist 15 entirely — new name, cover, and song list.", m: "PUT", u: "/playlists/15", f: "task",
+      why: "PUT replaces the whole resource. Swapping the playlist's name, cover image, and full song list is a complete overhaul — the body contains the entire new playlist data, and the server overwrites the old one.",
+      w: [
+        { u: "/playlists/15/replace", x: "'/replace' literally means what PUT means — saying it twice is wasted ink." },
+        { u: "/playlist/15", x: "Singular instead of plural. Stick with /playlists everywhere — the collection name." },
+        { u: "/replacePlaylist/15", x: "Action ('replace') in URL — drop it. PUT alone says 'replace'." }
+      ] },
+    { p: "User completes the preferences wizard with all new values.", m: "PUT", u: "/users/me/preferences", f: "task",
+      why: "PUT replaces. Completing a preferences wizard means setting every option fresh — the entire preferences resource gets rewritten with the new values. PUT is the right call when you have the complete updated object.",
+      w: [
+        { u: "/preferences", x: "Missing context — whose preferences? Alone, /preferences could be anyone's. The /users/me/ prefix makes it clear: 'my preferences'." },
+        { u: "/users/me/preferences/save", x: "'/save' is the action — PUT already implies 'save the new version over the old one'." },
+        { u: "/savePreferences", x: "Action ('save') in the URL. PUT /users/me/preferences is the clean form." }
+      ] },
+    { p: "Save all account settings after multiple changes.", m: "PUT", u: "/settings", f: "task",
+      why: "PUT replaces. Saving all account settings at once — every toggle, every option — is a complete overwrite. The body contains the new full settings object; server replaces the old version with it.",
+      w: [
+        { u: "/settings/save", x: "'/save' is what PUT already means. Don't say it twice." },
+        { u: "/saveSettings", x: "Action ('save') in URL. PUT is the verb; /settings is the noun." },
+        { u: "/settings/update", x: "'/update' is redundant when PUT is already the method." }
+      ] },
+
+    // ===== PATCH (10) =====
+    { p: "User changes ONLY their email address.", m: "PATCH", u: "/users/42", f: "task",
+      why: "PATCH does a partial update — change just the field(s) you specify, leave the rest alone. URL is the same as GET/PUT (/users/42), but the body has only { email: 'new@example.com' }. Server merges that one field into the existing record. Way less data to send than a full PUT.",
+      w: [
+        { u: "/users/42/email", x: "Treats 'email' as its own sub-resource — but email is a field inside the user, not a resource on its own. PATCH /users/42 with the new email in the body is cleaner; the URL still points at the user." },
+        { u: "/users/42/update-email", x: "Same problem as above, plus '/update-email' embeds the action. PATCH already means 'partial update'; the field name goes in the body, not the URL." },
+        { u: "/updateEmail/42", x: "Action ('update') in URL, and treats 'email' as the resource. The actual resource is /users/42." }
+      ] },
+    { p: "User edits only the title of post 7 (body unchanged).", m: "PATCH", u: "/posts/7", f: "task",
+      why: "PATCH for small edits. Just the title is changing — body is { title: 'New title' }. Everything else about post 7 (the body text, tags, author) stays untouched. Server merges the new title in without affecting other fields.",
+      w: [
+        { u: "/posts/7/title", x: "Treats 'title' as a sub-resource. It's actually just a field of the post. PATCH on /posts/7 with the new title in the body keeps things consistent." },
+        { u: "/posts/7/updateTitle", x: "'updateTitle' is the action — PATCH already means 'update specific fields'." },
+        { u: "/posts/title/7", x: "'/title/' in the middle treats the field name like a category, which is a confusing structure. Stick with /posts/7 as the resource." }
+      ] },
+    { p: "Mark message 100 as 'read'.", m: "PATCH", u: "/messages/100", f: "task",
+      why: "PATCH updates one field. Marking as read just flips a flag — body is { read: true }. The message itself isn't changing; only its 'read' status is. PATCH is perfect for these tiny field flips.",
+      w: [
+        { u: "/messages/100/read", x: "Treats 'read' as a sub-resource. It's actually just a true/false flag on the message. PATCH /messages/100 with { read: true }." },
+        { u: "/markRead/100", x: "Action ('markRead') in the URL — PATCH already means 'update one or more fields'." },
+        { u: "/messages/100/markAsRead", x: "Same problem — '/markAsRead' is the action embedded in the URL." }
+      ] },
+    { p: "Admin changes only the price of product 88.", m: "PATCH", u: "/products/88", f: "task",
+      why: "PATCH for partial updates. Changing only the price means body is { price: 19.99 } — everything else about product 88 (name, description, images) stays. PATCH says 'merge this small change into the existing record'.",
+      w: [
+        { u: "/products/88/price", x: "Treats price as a sub-resource. Price is a field, not a thing on its own — PATCH /products/88 with the new price in the body." },
+        { u: "/updatePrice/88", x: "Action in URL ('update'). PATCH alone is the action; /products/88 is the target." },
+        { u: "/products/88/setPrice", x: "'setPrice' is the action verb — drop it. PATCH already means 'change a specific field'." }
+      ] },
+    { p: "Mark notification 22 as seen.", m: "PATCH", u: "/notifications/22", f: "task",
+      why: "PATCH updates one field. Marking notification 22 as seen is flipping a flag — body is { seen: true }. The URL is the same as you'd use to fetch the notification (GET /notifications/22); PATCH just changes one field on it.",
+      w: [
+        { u: "/notifications/22/seen", x: "Treats 'seen' as a sub-resource. It's just a field. PATCH /notifications/22 with { seen: true } in the body." },
+        { u: "/markSeen/22", x: "Action ('mark') in URL — drop it. PATCH already means 'change a field'." },
+        { u: "/notifications/22/markSeen", x: "Same — 'markSeen' is the action embedded in the URL." }
+      ] },
+    { p: "User edits ONLY the delivery address on order 99.", m: "PATCH", u: "/orders/99", f: "task",
+      why: "PATCH for partial updates. The delivery address changes, but everything else about order 99 (items, total, status) stays. Body is { deliveryAddress: { ... } }. PATCH merges that single field in without touching the rest.",
+      w: [
+        { u: "/orders/99/address", x: "Treats address as its own resource. It's a field on the order — PATCH /orders/99 with the new address in the body." },
+        { u: "/orders/99/updateAddress", x: "'updateAddress' is the action — drop it." },
+        { u: "/changeAddress/99", x: "Action ('change') in URL, plus loses the /orders context entirely. Without 'orders' in the path, what does 99 refer to?" }
+      ] },
+    { p: "Change post 12's status from 'draft' to 'published'.", m: "PATCH", u: "/posts/12", f: "task",
+      why: "PATCH updates one field. Changing status from 'draft' to 'published' is a single-field change — body is { status: 'published' }. PATCH says 'change just this field, leave everything else alone'. The blog post's title, body, etc. all stay untouched.",
+      w: [
+        { u: "/posts/12/publish", x: "'/publish' is an action verb in the URL. PATCH with { status: 'published' } in the body is the REST way — even when the user-facing word is 'publish', the API operation is just changing a field." },
+        { u: "/publish/12", x: "Action as the resource. The actual resource is the post (/posts/12); publishing is just changing one of its fields." },
+        { u: "/posts/12/status", x: "Treats status as a sub-resource. Cleaner: PATCH /posts/12 with the new status in the body." }
+      ] },
+    { p: "Increment the play count on song 5.", m: "PATCH", u: "/songs/5", f: "task",
+      why: "PATCH for small updates. Bumping a play count is updating one number — body could be { playCount: 43 } (the new value) or include an increment instruction. PATCH says 'just nudge this one field'.",
+      w: [
+        { u: "/songs/5/play", x: "'/play' is the user action (pressing play in the app), but the API call here isn't playing the song — it's just bumping a counter. The two are separate things." },
+        { u: "/incrementPlays/5", x: "Action ('increment') in URL — PATCH already means 'change specific fields'." },
+        { u: "/songs/5/playCount", x: "Treats playCount as a sub-resource. It's a field — PATCH the song, body has the new count." }
+      ] },
+    { p: "User updates only their bio in the profile editor.", m: "PATCH", u: "/users/me", f: "ui",
+      why: "PATCH for partial updates. Only the bio changes — body is { bio: 'New bio text' }. PATCH /users/me means 'update my profile, but only the fields I'm sending you'. Avatar, name, email, settings — all untouched.",
+      w: [
+        { u: "/users/me/bio", x: "Treats bio as a sub-resource. It's a field — PATCH /users/me with { bio: '...' } in the body." },
+        { u: "/profile/bio", x: "Switches the collection name (/users → /profile) for the same data, and treats bio as its own URL. Stick with /users/me consistently." },
+        { u: "/users/me/updateBio", x: "'updateBio' is the action — PATCH already means update. Drop it." }
+      ] },
+    { p: "User toggles dark mode in settings (just that one flag).", m: "PATCH", u: "/users/me/settings", f: "ui",
+      why: "PATCH updates one field. Toggling dark mode is flipping a single setting — body is { darkMode: true }. PATCH says 'change just this one option, don't touch the dozen other settings'.",
+      w: [
+        { u: "/settings/darkMode", x: "Treats darkMode as its own URL, plus loses context — whose settings? The /users/me/ prefix is needed for clarity." },
+        { u: "/users/me/darkMode", x: "Treats darkMode as a top-level field on the user. But it's a settings field — better grouped under /settings." },
+        { u: "/toggleDarkMode", x: "Action ('toggle') as the URL — PATCH already means 'change specific fields'." }
+      ] },
+
+    // ===== DELETE (10) =====
+    { p: "User clicks the trash icon next to post 7.", m: "DELETE", u: "/posts/7", f: "ui",
+      why: "DELETE removes a resource. /posts/7 points at the post; DELETE says 'get rid of it'. No body is needed — the URL alone identifies what to delete. Server usually responds with 200 OK or 204 No Content (success, nothing to return).",
+      w: [
+        { u: "/posts/7/delete", x: "'/delete' is exactly what DELETE means — saying it twice is redundant. The HTTP method already conveys 'remove'." },
+        { u: "/deletePost/7", x: "Action ('delete') in the URL — drop it. The URL just needs to point at WHICH thing to delete." },
+        { u: "/posts/delete/7", x: "Same anti-pattern, just shuffled — 'delete' is the action word in the middle of the path." }
+      ] },
+    { p: "User confirms 'Delete my account' in settings.", m: "DELETE", u: "/users/me", f: "ui",
+      why: "DELETE removes. /users/me is 'me' (the currently logged-in user); DELETE wipes the account. No body needed. (In practice, the server often requires a confirmation token or password header to prevent accidents, but the API call itself is just DELETE /users/me.)",
+      w: [
+        { u: "/users/me/delete", x: "'/delete' duplicates what DELETE already means." },
+        { u: "/deleteAccount", x: "Action ('delete') in URL, and treats 'account' as a separate concept from /users. Stick with /users/me — it's the same resource you'd GET or PUT." },
+        { u: "/users/delete", x: "Missing the 'me' part — without it, this looks like 'delete all users'. Always be specific about which resource: /users/me." }
+      ] },
+    { p: "User cancels order 99.", m: "DELETE", u: "/orders/99", f: "task",
+      why: "DELETE removes. Even though the user-facing word is 'cancel', the API operation is conceptually 'remove this order' (or mark it cancelled internally — server's choice). REST treats this as DELETE /orders/99: same URL as you'd use to fetch or update the order, but with DELETE to remove it.",
+      w: [
+        { u: "/orders/99/cancel", x: "'/cancel' is the user-facing word, but the API action is DELETE. Don't duplicate the verb in the URL." },
+        { u: "/cancelOrder/99", x: "Action in URL — DELETE alone handles the verb." },
+        { u: "/orders/cancel/99", x: "Same anti-pattern, just shuffled. 'cancel' is still the action word stuffed in the path." }
+      ] },
+    { p: "Remove song 45 from playlist 15.", m: "DELETE", u: "/playlists/15/songs/45", f: "task",
+      why: "DELETE removes. The nested URL is precise: 'the song 45 that's specifically inside playlist 15'. The song itself probably still exists in the user's library and other playlists — we're just removing it from this one. Order matters in nesting: bigger container first (playlist), then the item inside (song).",
+      w: [
+        { u: "/songs/45", x: "Doesn't say which playlist. /songs/45 alone suggests deleting the song globally — from all playlists, or even from the library entirely. The nested form makes it precise: 'just from this playlist'." },
+        { u: "/playlists/15/removeSong/45", x: "'removeSong' is the action in the URL — DELETE already means remove." },
+        { u: "/songs/45/playlists/15", x: "Wrong nesting order. URLs should flow from the bigger container down to the smaller item (a playlist holds songs, not the other way). Reading it the right way: playlists → 15 → its songs → 45." }
+      ] },
+    { p: "User deletes their own comment (ID 32).", m: "DELETE", u: "/comments/32", f: "ui",
+      why: "DELETE removes. /comments/32 is the specific comment; DELETE wipes it. Simple URL, no body needed. The server probably checks permissions (is this user actually the comment's author?) before allowing the delete.",
+      w: [
+        { u: "/comments/32/delete", x: "'/delete' duplicates the method — drop it." },
+        { u: "/comments/delete/32", x: "Same — 'delete' is the action word stuffed into the path." },
+        { u: "/deleteComment/32", x: "Action in URL ('delete') — DELETE alone handles it." }
+      ] },
+    { p: "User unfriends Alice.", m: "DELETE", u: "/friends/alice", f: "ui",
+      why: "DELETE removes. Unfriending is removing the friendship resource — DELETE /friends/alice says 'wipe my friendship record with Alice'. Even though the user-facing word is 'unfriend', the API operation is just a deletion.",
+      w: [
+        { u: "/friends/alice/remove", x: "'/remove' duplicates the method — DELETE already means remove." },
+        { u: "/unfriend/alice", x: "'unfriend' is user-facing language. The API operation is DELETE — and the resource is the friendship, which lives at /friends/alice." },
+        { u: "/removeFriend/alice", x: "Action ('remove') in URL — DELETE handles the verb." }
+      ] },
+    { p: "Remove event 5 from the calendar.", m: "DELETE", u: "/events/5", f: "task",
+      why: "DELETE removes. /events/5 points at the event; DELETE wipes it from the calendar. No body needed — the URL alone says which event to remove.",
+      w: [
+        { u: "/events/5/remove", x: "'/remove' duplicates DELETE — drop it." },
+        { u: "/calendar/events/5/delete", x: "Two issues: an extra /calendar/ prefix that's not needed (the events ARE the calendar), and '/delete' duplicates the method." },
+        { u: "/deleteEvent/5", x: "Action ('delete') in URL. Clean form: DELETE /events/5." }
+      ] },
+    { p: "User deletes photo 100 from their gallery.", m: "DELETE", u: "/photos/100", f: "task",
+      why: "DELETE removes. /photos/100 is the specific photo; DELETE wipes it from the gallery. The server might also clean up the actual image file from storage, but that's its own internal concern — the API just removes the resource.",
+      w: [
+        { u: "/photos/delete/100", x: "Action ('delete') in the middle of the path — drop it." },
+        { u: "/removePhoto/100", x: "Action ('remove') in URL — DELETE handles the verb." },
+        { u: "/photos/100/remove", x: "'/remove' duplicates the method." }
+      ] },
+    { p: "User clicks 'Log out'.", m: "DELETE", u: "/sessions/current", f: "ui",
+      why: "DELETE removes. Logout is conceptually deleting your session — DELETE /sessions/current says 'wipe my current login session'. It mirrors POST /sessions (which was login = create a session). Same resource (/sessions), opposite actions.",
+      w: [
+        { u: "/logout", x: "Treats logout as a top-level resource. But it's an action — and the action is DELETE. The actual resource being deleted is your session." },
+        { u: "/sessions/logout", x: "'/logout' is the action — DELETE already means remove. Drop it; use /sessions/current." },
+        { u: "/auth/logout", x: "Different collection name (/auth vs /sessions), plus the action ('/logout') is in the URL. Stick with /sessions for session resources." }
+      ] },
+    { p: "User taps ❤️ again to UN-like post 42.", m: "DELETE", u: "/posts/42/likes", f: "ui",
+      why: "DELETE removes. Un-liking removes the 'like' resource we created earlier with POST /posts/42/likes. The opposite of POST is DELETE — symmetrical and predictable: POST adds a like, DELETE removes one. Same URL, opposite methods.",
+      w: [
+        { u: "/posts/42/unlike", x: "'unlike' is the user-facing word, but the API action is DELETE on the like resource." },
+        { u: "/unlike/42", x: "Action as a resource, plus loses the /posts/42 context — without it, what does 42 refer to?" },
+        { u: "/likes/post/42/delete", x: "Wrong nesting order (likes shouldn't be the outer container), plus '/delete' duplicates the method." }
+      ] },
+  ];
+
+
+  // State
+  let challengeDeck = [];
+  const challengeStats = { correct: 0, total: 0, streak: 0, best: 0 };
+  let currentChallenge = null;
+  let shuffledUrlOptions = [];
+  let challengeStep = 'method'; // 'method' | 'url' | 'done'
+  let methodPick = null; // { picked, correct }
+  let urlPick = null;
+  let revealedByButton = false;
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function nextChallenge() {
+    if (challengeDeck.length === 0) challengeDeck = shuffle(challenges);
+    currentChallenge = challengeDeck.pop();
+    shuffledUrlOptions = shuffle([currentChallenge.u, ...currentChallenge.w.map(w => w.u)]);
+    challengeStep = 'method';
+    methodPick = null;
+    urlPick = null;
+    revealedByButton = false;
+    renderChallenge();
+  }
+
+  function renderChallenge() {
+    if (!currentChallenge) return;
+    // Scenario text + tag
+    document.getElementById('scenario-text').textContent = currentChallenge.p;
+    const tag = document.getElementById('scenario-tag');
+    tag.className = 'scenario-tag ' + currentChallenge.f;
+    tag.textContent = currentChallenge.f === 'ui' ? 'USER ACTION' : 'SCENARIO';
+
+    // Scoreboard
+    document.getElementById('score-correct').textContent = challengeStats.correct;
+    document.getElementById('score-total').textContent = challengeStats.total;
+    document.getElementById('score-streak').textContent = challengeStats.streak;
+    document.getElementById('score-best').textContent = challengeStats.best;
+    document.getElementById('streak-pill').classList.toggle('fire', challengeStats.streak >= 3);
+
+    // Method buttons
+    const methodChoices = document.querySelectorAll('.method-choice');
+    methodChoices.forEach(btn => {
+      btn.classList.remove('correct', 'wrong');
+      btn.disabled = challengeStep !== 'method';
+      if (challengeStep !== 'method') {
+        if (btn.dataset.method === currentChallenge.m) btn.classList.add('correct');
+        if (methodPick && btn.dataset.method === methodPick.picked && !methodPick.correct) {
+          btn.classList.add('wrong');
+        }
+      }
+    });
+    document.getElementById('step-method').classList.toggle('done', challengeStep !== 'method');
+
+    // URL choices
+    const urlContainer = document.getElementById('url-choices');
+    const stepUrl = document.getElementById('step-url');
+    urlContainer.innerHTML = '';
+    if (challengeStep === 'method') {
+      stepUrl.classList.add('disabled');
+      stepUrl.classList.remove('done');
+    } else {
+      stepUrl.classList.remove('disabled');
+      stepUrl.classList.toggle('done', challengeStep === 'done');
+      shuffledUrlOptions.forEach(url => {
+        const btn = document.createElement('button');
+        btn.className = 'url-choice';
+        btn.innerHTML = `<span class="choice-dot"></span><span>${url}</span>`;
+        btn.disabled = challengeStep !== 'url';
+        if (challengeStep === 'done') {
+          if (url === currentChallenge.u) btn.classList.add('correct');
+          if (urlPick && url === urlPick.picked && !urlPick.correct) btn.classList.add('wrong');
+        }
+        btn.addEventListener('click', () => pickUrl(url));
+        urlContainer.appendChild(btn);
+      });
+    }
+
+    // Feedback area
+    const feedback = document.getElementById('build-feedback');
+    const headline = document.getElementById('feedback-headline');
+    const text = document.getElementById('feedback-text');
+    const answer = document.getElementById('feedback-answer');
+    const whyBlock = document.getElementById('feedback-why');
+    const whyText = document.getElementById('feedback-why-text');
+    const wrongsBlock = document.getElementById('feedback-wrongs');
+    const wrongsList = document.getElementById('feedback-wrongs-list');
+    const nextBtn = document.getElementById('build-next');
+
+    if (challengeStep === 'done') {
+      feedback.classList.add('show');
+      const bothCorrect = methodPick.correct && urlPick.correct;
+      if (revealedByButton) {
+        feedback.className = 'build-feedback show reveal';
+        headline.innerHTML = '💡 Here\'s the answer';
+      } else if (bothCorrect) {
+        feedback.className = 'build-feedback show success';
+        const cheers = ['✓ Nailed it!', '✓ Perfect!', '✓ Both right!', '✓ Spot on!', '✓ Crushing it!'];
+        headline.innerHTML = cheers[Math.floor(Math.random() * cheers.length)];
+      } else {
+        feedback.className = 'build-feedback show fail';
+        const wrongParts = [];
+        if (!methodPick.correct) wrongParts.push('method');
+        if (!urlPick.correct) wrongParts.push('URL');
+        headline.innerHTML = `✗ The ${wrongParts.join(' and ')} ${wrongParts.length > 1 ? 'were' : 'was'} off`;
+      }
+      // Correct answer pill
+      answer.style.display = 'inline-block';
+      answer.innerHTML = `<span class="m ${currentChallenge.m}">${currentChallenge.m}</span><span class="u">${currentChallenge.u}</span>`;
+      // Why this is right
+      whyBlock.style.display = 'block';
+      whyText.textContent = currentChallenge.why;
+      // Why the others miss
+      wrongsBlock.style.display = 'block';
+      wrongsList.innerHTML = '';
+      currentChallenge.w.forEach(wr => {
+        const li = document.createElement('li');
+        li.innerHTML = `<code class="wrong-url">${wr.u}</code> — ${wr.x}`;
+        wrongsList.appendChild(li);
+      });
+      // Old text element — clear it (replaced by structured blocks)
+      text.textContent = '';
+      nextBtn.style.display = 'inline-block';
+    } else if (challengeStep === 'url' && methodPick) {
+      feedback.classList.add('show');
+      if (methodPick.correct) {
+        feedback.className = 'build-feedback show success';
+        headline.innerHTML = '✓ Right method!';
+        text.textContent = 'Now pick the URL.';
+      } else {
+        feedback.className = 'build-feedback show fail';
+        headline.innerHTML = '✗ Not that method';
+        text.innerHTML = `The right method here was <strong>${currentChallenge.m}</strong>. Keep going — pick the URL and you'll see the full breakdown.`;
+      }
+      answer.style.display = 'none';
+      whyBlock.style.display = 'none';
+      wrongsBlock.style.display = 'none';
+      nextBtn.style.display = 'none';
+    } else {
+      feedback.classList.remove('show');
+      whyBlock.style.display = 'none';
+      wrongsBlock.style.display = 'none';
+      text.textContent = '';
+      nextBtn.style.display = 'none';
+    }
+  }
+
+  function pickMethod(method) {
+    if (challengeStep !== 'method') return;
+    methodPick = { picked: method, correct: method === currentChallenge.m };
+    challengeStep = 'url';
+    renderChallenge();
+  }
+
+  function pickUrl(url) {
+    if (challengeStep !== 'url') return;
+    urlPick = { picked: url, correct: url === currentChallenge.u };
+    challengeStep = 'done';
+
+    if (!revealedByButton) {
+      challengeStats.total++;
+      if (methodPick.correct && urlPick.correct) {
+        challengeStats.correct++;
+        challengeStats.streak++;
+        if (challengeStats.streak > challengeStats.best) challengeStats.best = challengeStats.streak;
+      } else {
+        challengeStats.streak = 0;
+      }
+    }
+    renderChallenge();
+  }
+
+  function showAnswerBuild() {
+    if (challengeStep === 'done') return;
+    revealedByButton = true;
+    methodPick = { picked: currentChallenge.m, correct: true };
+    urlPick = { picked: currentChallenge.u, correct: true };
+    challengeStep = 'done';
+    challengeStats.streak = 0;
+    renderChallenge();
+  }
+
+  function skipChallenge() {
+    challengeStats.streak = 0;
+    nextChallenge();
+  }
+
+  // Wire up
+  document.querySelectorAll('.method-choice').forEach(btn => {
+    btn.addEventListener('click', () => pickMethod(btn.dataset.method));
+  });
+  document.getElementById('reveal-btn').addEventListener('click', showAnswerBuild);
+  document.getElementById('skip-btn').addEventListener('click', skipChallenge);
+  document.getElementById('build-next').addEventListener('click', nextChallenge);
+
+  // Start first challenge
+  nextChallenge();
+</script>
+
+</body>
+</html>
